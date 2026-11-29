@@ -1,0 +1,113 @@
+<div th:fragment="sidebar" xmlns:th="http://www.thymeleaf.org">
+    <aside class="sidebar">
+
+        <a th:href="@{/admin}" class="sidebar-brand">REALNIKE<span class="brand-divider">/</span><small>ADMIN</small></a>
+
+        <ul class="sidebar-menu">
+
+
+            <li>
+
+                <a th:href="@{/admin}" class="menu-item"
+
+                   th:classappend="${currentUri == '/admin' || currentUri.startsWith('/admin/dashboard')} ? ' active'">
+
+                    <i class="fa-regular fa-compass"></i>
+
+                    <span> Dashboard </span>
+
+                </a>
+
+            </li>
+
+            <li>
+
+                <a th:href="@{/admin/users}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/users')} ? ' active'">
+
+                    <i class="fa-regular fa-user"></i>
+
+                    <span> Quản lý tài khoản </span>
+
+                </a>
+
+            </li>
+            <li>
+                <a th:href="@{/admin/products}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/products')} ? ' active'">
+                    <i class="fa-solid fa-box-open"></i>
+                    <span>Quản lý sản phẩm</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/admin/categories}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/categories')} ? ' active'">
+                    <i class="fa-solid fa-tag"></i>
+                    <span>Quản lý danh mục</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/admin/attributes}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/attributes')} ? ' active'">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span>Quản lý size và màu</span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/admin/vouchers}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/vouchers')} ? ' active'">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>Quản lý phiếu giảm giá </span>
+                </a>
+            </li>
+
+            <li>
+                <a th:href="@{/admin/promotions}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/promotions')} ? ' active'">
+                    <i class="fa-solid fa-bullhorn"></i>
+                    <span>Quản lý khuyến mại </span>
+                </a>
+            </li>
+
+            <li>
+
+                <a th:href="@{/admin/orders}" class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/orders')} ? ' active'">
+
+                    <i class="fa-regular fa-file-lines"></i>
+
+                    <span> Quản lý đơn hàng</span>
+
+                </a>
+
+            </li>
+
+
+            <li>
+
+                <a th:href="@{/admin/reviews}"
+                   class="menu-item"
+                   th:classappend="${currentUri.startsWith('/admin/reviews')} ? ' active'">
+
+                    <i class="fa-regular fa-comment-dots"></i>
+                    <span> Bình luận</span>
+                </a>
+
+            </li>
+
+
+
+        </ul>
+
+        <div class="sidebar-footer">
+            <a th:href="@{/logout}" class="menu-item logout-link">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                <span> Đăng xuất </span>
+            </a>
+        </div>
+
+    </aside>
+</div>

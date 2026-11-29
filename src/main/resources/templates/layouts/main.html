@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:fragment="layout_user">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title th:replace="~{::page_title ?: _}">RealNike</title>
+
+    <!-- CSS chung -->
+    <link rel="stylesheet" th:href="@{/css/user/header.css}">
+    <link rel="stylesheet" th:href="@{/css/user/footer.css}">
+    <link rel="stylesheet" th:href="@{/css/user/main.css}">
+
+    <!-- CSS riêng của từng trang -->
+    <th:block th:insert="~{::page_user_css}"></th:block>
+
+    <!-- Theme RealNike -->
+    <link rel="stylesheet"
+          th:href="@{/css/user/realnike.css}">
+
+    <!-- Menu danh mục thu gọn -->
+    <link rel="stylesheet"
+          th:href="@{/css/user/category-compact.css(v=4)}">
+
+    <!-- Popup đăng nhập không dùng iframe -->
+    <link rel="stylesheet"
+          th:href="@{/css/user/login-modal.css(v=7)}">
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div th:replace="~{fragments/header :: header}"></div>
+
+<!-- NỘI DUNG CHÍNH -->
+<main class="main-content">
+    <div th:insert="~{::content_user}"></div>
+</main>
+
+<!-- FOOTER -->
+<div th:replace="~{fragments/footer :: footer}"></div>
+
+<!-- JAVASCRIPT CHUNG -->
+<script th:src="@{/js/user/main.js}"></script>
+
+<!-- JAVASCRIPT POPUP ĐĂNG NHẬP -->
+<script defer
+        th:src="@{/js/user/login-modal.js(v=2)}">
+</script>
+
+<!-- JAVASCRIPT RIÊNG CỦA TỪNG TRANG -->
+<th:block th:insert="~{::page_user_js}"></th:block>
+
+</body>
+</html>

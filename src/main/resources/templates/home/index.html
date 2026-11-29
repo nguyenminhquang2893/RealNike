@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/main :: layout_user}">
+<head>
+    <title th:fragment="page_title">RealNike | Thời trang thể thao cho thế hệ năng động</title>
+    <th:block th:fragment="page_user_css">
+        <link rel="stylesheet" th:href="@{/css/user/index.css}">
+        <link rel="stylesheet" th:href="@{/css/user/home-carousel.css}">
+        <link rel="stylesheet" th:href="@{/css/user/style-chat.css}">
+    </th:block>
+</head>
+<body>
+<th:block th:fragment="content_user">
+
+    <div class="hero-slider rn-carousel" id="rnHomeCarousel" aria-label="Banner nổi bật" aria-roledescription="carousel">
+
+        <section class="hero-adidas hero-rn rn-slide is-active" aria-label="Banner 1" aria-hidden="false">
+            <div class="hero-adidas-content">
+                <h1>Sống nhanh.<br>Mặc chất.</h1>
+                <p>
+                    Áo thun, hoodie, jogger và streetwear mới về mỗi tuần. Lên đồ nhanh, ra đường là nổi.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="/category/1" class="hero-btn primary">Đồ nam</a>
+                    <a href="/category/4" class="hero-btn secondary">Đồ nữ</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="uniqlo-video rn-banner rn-slide" aria-label="Banner 2" aria-hidden="true">
+
+            <!-- Thay bằng video/ảnh của RealNike: đặt file tại static/videos/realnike-collection.mp4 -->
+            <video class="uniqlo-video-bg"
+                   autoplay
+                   muted
+                   loop
+                   playsinline>
+                <source th:src="@{/videos/realnike-collection.mp4}" type="video/mp4">
+            </video>
+
+            <div class="uniqlo-video-overlay"></div>
+
+            <div class="uniqlo-video-content">
+                <h2>Đông này<br>không đứng yên</h2>
+                <p>
+                    Chất liệu nhẹ, thoáng, co giãn tốt. Chạy, tập hay đi chơi đều thoải mái.
+                </p>
+            </div>
+
+        </section>
+
+        <button type="button" class="rn-carousel-arrow rn-carousel-prev" aria-label="Banner trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i><span aria-hidden="true">‹</span></button>
+        <button type="button" class="rn-carousel-arrow rn-carousel-next" aria-label="Banner tiếp theo"><span aria-hidden="true">›</span></button>
+        <div class="rn-carousel-dots" aria-label="Chọn banner">
+            <button type="button" class="rn-carousel-dot is-active" aria-label="Banner 1" aria-current="true"></button>
+            <button type="button" class="rn-carousel-dot" aria-label="Banner 2" aria-current="false"></button>
+        </div>
+    </div>
+
+    <div class="home-section" th:if="${topPromo != null and !topPromoProducts.isEmpty()}">
+
+        <div class="section-heading-premium">
+            <span class="section-tag">Đang giảm giá</span>
+
+            <h2 th:text="${topPromo.promotionName}">
+                TÊN KHUYẾN MÃI
+            </h2>
+
+            <a th:href="@{/promotions/{id}(id=${topPromo.id})}"
+               class="link-view-all">
+                Xem tất cả
+            </a>
+        </div>
+
+        <div class="product-grid">
+            <th:block th:each="product : ${topPromoProducts}">
+                <div th:replace="~{fragments/components :: product_card(${product})}"></div>
+            </th:block>
+        </div>
+    </div>
+
+    <div class="home-section"
+         th:if="${soonPromo != null and topPromo != null and soonPromo.id != topPromo.id and !soonPromoProducts.isEmpty()}">
+
+        <div class="section-heading-premium">
+            <span class="section-tag subtle">Sắp hết hạn</span>
+
+            <h2 th:text="${soonPromo.promotionName}">
+                TÊN KHUYẾN MÃI
+            </h2>
+
+            <a th:href="@{/promotions/{id}(id=${soonPromo.id})}"
+               class="link-view-all">
+                Xem tất cả
+            </a>
+        </div>
+
+        <div class="product-grid">
+            <th:block th:each="product : ${soonPromoProducts}">
+                <div th:replace="~{fragments/components :: product_card(${product})}"></div>
+            </th:block>
+        </div>
+
+    </div>
+
+    <div class="home-section">
+        <div class="section-heading-row">
+            <div>
+                <h2>Mới về</h2>
+                <p class="section-subtitle">
+                    Đồ mới về, mặc là hợp. Chọn nhanh trước khi hết size
+                </p>
+            </div>
+
+            <span class="product-count"
+                  th:text="'Tổng: ' + ${totalItems} + ' sản phẩm'">
+                         </span>
+        </div>
+
+        <div class="product-grid" th:if="${!allProducts.isEmpty()}">
+            <th:block th:each="product : ${allProducts}">
+                <div th:replace="~{fragments/components :: product_card(${product})}"></div>
+            </th:block>
+        </div>
+
+        <div class="empty-products" th:if="${allProducts.isEmpty()}">
+            Hiện chưa có sản phẩm nào.
+        </div>
+
+        <div class="pagination-wrap" th:if="${totalPages > 1}">
+            <a class="page-btn"
+               th:classappend="${currentPage == 0} ? ' disabled'"
+               th:href="@{/(page=${currentPage - 1}, size=${size})}">
+                Trước
+            </a>
+
+            <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                <a class="page-number"
+                   th:classappend="${i == currentPage} ? ' active'"
+                   th:text="${i + 1}"
+                   th:href="@{/(page=${i}, size=${size})}">
+                </a>
+            </th:block>
+
+            <a class="page-btn"
+               th:classappend="${currentPage + 1 >= totalPages} ? ' disabled'"
+               th:href="@{/(page=${currentPage + 1}, size=${size})}">
+                Sau
+            </a>
+        </div>
+    </div>
+
+<aside class="rn-chat" id="rn-chat" th:data-endpoint="@{/api/chat}" th:data-csrf="${_csrf != null ? _csrf.token : ''}" th:data-csrf-header="${_csrf != null ? _csrf.headerName : ''}">
+<button type="button" class="rn-chat-launch" aria-expanded="false" aria-controls="rn-chat-panel"> <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/><path d="M9 11h7M9 14h4"/></svg> Tư vấn AI</button>
+<section id="rn-chat-panel" hidden aria-label="Trợ lý RealNike"><header><div><strong>REALNIKE / STYLIST</strong><small>Trợ lý thời trang AI</small></div><button type="button" class="rn-chat-close" aria-label="Đóng">×</button></header><div class="rn-chat-log" role="log" aria-live="polite"><p>Chào bạn! Bạn muốn tìm trang phục, phối đồ hay chọn size?</p></div><div class="rn-chat-suggestions"><button type="button">Tư vấn phối đồ</button><button type="button">Chọn size</button></div><form><input aria-label="Tin nhắn" placeholder="Nhập câu hỏi..." maxlength="1000" required><button type="submit">Gửi</button></form></section></aside>
+</th:block>
+
+<th:block th:fragment="page_user_js">
+    <script th:src="@{/js/user/index.js}"></script>
+    <script th:src="@{/js/user/style-chat.js}"></script>
+</th:block>
+</body>
+</html>

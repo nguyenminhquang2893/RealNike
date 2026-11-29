@@ -1,0 +1,437 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap');
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+}
+
+.auth-page {
+    height: 100vh;
+    width: 100vw;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    overflow: hidden;
+}
+
+.auth-visual {
+    position: relative;
+    height: 100%;
+    width: 100%;
+
+    background:
+        linear-gradient(
+            to right,
+            rgba(0,0,0,0.4),
+            rgba(0,0,0,0.1)
+        ),
+        url("https://im.uniqlo.com/global-cms/spa/res229eca74c69dd7d5dac46d8907ae99b0fr.jpg")
+        center / cover no-repeat;
+}
+
+.auth-visual-content {
+    position: absolute;
+    left: 8%;
+    bottom: 8%;
+    max-width: 520px;
+    color: #fff;
+}
+
+.auth-visual-content span {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.auth-visual-content h1 {
+    margin: 12px 0;
+    font-size: 46px;
+    line-height: 1.05;
+    font-weight: 900;
+}
+
+.auth-visual-content p {
+    font-size: 16px;
+    color: rgba(255,255,255,0.88);
+}
+
+.auth-panel {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+}
+
+@media (max-width: 992px) {
+    .auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-visual {
+        min-height: 320px;
+    }
+
+    .auth-panel {
+        min-height: auto;
+        padding: 32px 20px;
+    }
+}
+
+
+:root {
+    --adidos-black: #000000;
+    --adidos-white: #ffffff;
+    --adidos-gray: #f4f5f7;
+    --adidos-border: #e2e2e2;
+    --text-muted: #6a6a6a;
+    --font-main: 'Inter', sans-serif;
+    --transition-smooth: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* Biến riêng cho khu vực Auth */
+    --color-bg: #f4f5f7;
+    --color-surface: #ffffff;
+    --color-text-main: #111111;
+    --color-text-muted: #6a6a6a;
+    --color-border: #e2e2e2;
+    --color-accent: #000000;
+}
+
+body {
+    background-color: #e6e9eb;
+    font-family: var(--font-main);
+    color: var(--adidos-black);
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+}
+
+.brand-adidos {
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--adidos-black) !important;
+}
+
+.btn-adidos {
+    background-color: #42c286;
+    color: var(--adidos-white);
+    border: none;
+    border-radius: 8px;
+    padding: 14px 20px;
+    font-weight: 600;
+    text-transform: uppercase;
+    transition: var(--transition-smooth);
+}
+
+.btn-adidos:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    color: #000000;
+}
+
+.auth-card {
+    background: var(--color-surface);
+    padding: 48px 40px;
+    border-radius: 16px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
+}
+
+.form-floating > .form-control {
+    border-radius: 0;
+    border: none;
+    border-bottom: 1.5px solid var(--color-border);
+    padding-left: 0;
+    background-color: transparent;
+    transition: var(--transition-smooth);
+}
+
+.form-floating > .form-control:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 1px 0 0 var(--color-accent);
+    outline: none;
+}
+
+.social-login {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.btn-social {
+    background-color: #677ba3 !important;
+    color: #ffffff !important;
+    border-radius: 12px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 500;
+    text-decoration: none;
+    border: none !important;
+    position: relative;
+    transition: var(--transition-smooth);
+}
+
+.btn-social:hover {
+    background-color: #c1cfd9 !important;
+    color: #000000;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.fb-icon-wrapper, .gg-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.fb-icon-wrapper {
+    background-color: #1877F2;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fb-icon-wrapper i { color: white; font-size: 14px; }
+.gg-icon { width: 22px; height: 22px; }
+
+.divider {
+    text-align: center;
+    position: relative;
+    margin: 32px 0;
+}
+
+.divider::before {
+    content: ""; position: absolute; top: 50%; left: 0; width: 100%; height: 1px; background: var(--color-border);
+}
+
+.divider span {
+    background: var(--color-surface); padding: 0 15px; color: var(--color-text-muted); font-size: 12px; font-weight: 600; position: relative; z-index: 2;
+}
+
+a.text-dark { text-decoration: none; }
+a.text-dark:hover { text-decoration: underline; }
+
+/* =============Kết thúc Css của Login và Register================ */
+
+
+.forgot-link {
+    color: #111;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.forgot-link:hover {
+    text-decoration: underline;
+}
+
+.auth-message {
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 15px;
+    font-size: 14px;
+    text-align: center;
+}
+
+.auth-message.success {
+    background: #e8f7ee;
+    color: #17803d;
+}
+
+.auth-message.error {
+    background: #fff1f0;
+    color: #dc3545;
+}
+
+.password-rules {
+    font-size: 13px;
+    color: #777;
+    margin-top: -8px;
+    margin-bottom: 14px;
+}
+
+.password-rules.valid {
+    color: #17803d;
+}
+
+.password-rules.invalid {
+    color: #dc3545;
+}
+
+.password-toggle-box {
+    position: relative;
+}
+
+.password-toggle-box input {
+    padding-right: 42px;
+}
+
+.password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    color: #666;
+    cursor: pointer;
+}
+
+/* VIDEO BACKGROUND */
+.auth-visual.video {
+    position: relative;
+    overflow: hidden;
+}
+
+/* VIDEO */
+.auth-video-bg {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;  /* QUAN TRỌNG */
+
+    z-index: 1;
+}
+/* OVERLAY TỐI (để chữ nổi) */
+.auth-video-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to right,
+        rgba(0,0,0,0.45),
+        rgba(0,0,0,0.15)
+    );
+    z-index: 2;
+}
+
+/* CONTENT */
+.auth-visual-content {
+    position: relative;
+    z-index: 3;
+    color: #fff;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+.auth-page {
+    position: relative;
+    width: 100vw;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+    overflow: hidden;
+}
+
+/* background ảnh hoặc video full màn */
+.auth-visual,
+.auth-visual.video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 100vh;
+    z-index: 1;
+}
+
+.auth-video-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+}
+
+.auth-visual {
+    background:
+        linear-gradient(rgba(0,0,0,0.22), rgba(0,0,0,0.22)),
+        url("https://im.uniqlo.com/global-cms/spa/res229eca74c69dd7d5dac46d8907ae99b0fr.jpg")
+        center / cover no-repeat;
+}
+
+.auth-video-overlay,
+.auth-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.18);
+    z-index: 2;
+}
+
+/* ẩn text trên background nếu muốn form ở giữa sạch hơn */
+.auth-visual-content {
+    display: none;
+}
+
+/* form nằm giữa màn */
+.auth-panel {
+    position: relative;
+    z-index: 5;
+    min-height: auto;
+    width: 100%;
+    max-width: 390px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 390px;
+    padding: 28px 30px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.18);
+}
+
+/* thu nhỏ chữ + input */
+.brand-adidos {
+    font-size: 24px;
+    letter-spacing: 2px;
+}
+
+.form-floating > .form-control {
+    height: 52px;
+    font-size: 14px;
+}
+
+.btn-adidos,
+.btn-social {
+    padding: 12px 16px;
+    font-size: 13px;
+}
+
+.divider {
+    margin: 22px 0;
+}
+
+@media (max-width: 576px) {
+    .auth-card {
+        max-width: 350px;
+        padding: 24px 22px;
+    }
+}

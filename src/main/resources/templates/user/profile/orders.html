@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/main :: layout_user}">
+
+<head>
+    <title th:fragment="page_title">Đơn hàng của tôi | RealNike</title>
+
+    <th:block th:fragment="page_user_css">
+        <link rel="stylesheet" th:href="@{/css/user/profile.css}">
+    </th:block>
+</head>
+
+<body>
+
+<th:block th:fragment="content_user">
+    <div class="profile-container">
+
+        <div th:replace="~{user/profile/sidebar :: sidebar}"></div>
+
+        <div class="profile-content">
+            <h2>Đơn hàng của tôi</h2>
+
+            <div th:if="${#lists.isEmpty(orders)}" class="empty-box">
+                Bạn chưa có đơn hàng nào.
+            </div>
+
+            <table th:unless="${#lists.isEmpty(orders)}" class="table-orders">
+                <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Người nhận</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái đơn</th>
+                    <th>Thanh toán</th>
+                    <th></th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${'#' + order.id}"></td>
+
+                    <td>
+                        <strong th:text="${order.receiverName}"></strong>
+                        <br>
+                        <span th:text="${order.receiverPhone}"></span>
+                    </td>
+
+                    <td th:text="${#numbers.formatDecimal(order.finalAmount, 0, 'COMMA', 0, 'POINT') + 'đ'}"></td>
+
+                    <td>
+                        <span th:text="${order.orderStatus.name() == 'PENDING' ? 'Chờ xác nhận' :
+                           (order.orderStatus.name() == 'PROCESSING' ? 'Đang chuẩn bị' :
+                           (order.orderStatus.name() == 'SHIPPING' ? 'Đang giao hàng' :
+                           (order.orderStatus.name() == 'DELIVERED' ? 'Đã giao' :
+                           (order.orderStatus.name() == 'CANCELLED' ? 'Đã hủy' :
+                               order.orderStatus))))}">
+                        </span>
+                    </td>
+
+                    <td>
+                       <span th:text="${order.paymentStatus == null ? '---' :
+                           (order.paymentStatus.name() == 'PAID' ? 'Đã thanh toán' :
+                           (order.paymentStatus.name() == 'UNPAID' ? 'Chưa thanh toán' :
+                           (order.paymentStatus.name() == 'FAILED' ? 'Thanh toán thất bại' :
+                           order.paymentStatus)))}">
+                        </span>
+                    </td>
+
+                    <td>
+                        <a th:href="@{/profile/orders/{id}(id=${order.id})}" class="btn-link">
+                            Chi tiết
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+
+            <div class="profile-pagination" th:if="${totalPages > 1}">
+
+                <a class="profile-page-btn"
+                   th:classappend="${currentPage == 0} ? ' disabled'"
+                   th:href="@{/profile/orders(page=${currentPage - 1}, size=${size})}">
+                    Trước
+                </a>
+
+                <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                    <a class="profile-page-number"
+                       th:classappend="${i == currentPage} ? ' active'"
+                       th:text="${i + 1}"
+                       th:href="@{/profile/orders(page=${i}, size=${size})}">
+                    </a>
+                </th:block>
+
+                <a class="profile-page-btn"
+                   th:classappend="${currentPage + 1 >= totalPages} ? ' disabled'"
+                   th:href="@{/profile/orders(page=${currentPage + 1}, size=${size})}">
+                    Sau
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+</th:block>
+
+<th:block th:fragment="page_user_js">
+    <script th:src="@{/js/user/profile.js}"></script>
+</th:block>
+
+</body>
+</html>

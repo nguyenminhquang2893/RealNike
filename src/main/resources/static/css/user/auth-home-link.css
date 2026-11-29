@@ -1,0 +1,7 @@
+/* RealNike login: clickable brand / back to home */
+.auth-card .rn-login-home { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; padding-bottom:18px; border-bottom:1px solid #e8e8e8; text-decoration:none; color:#151515; }
+.auth-card .rn-login-logo { font-family:Arial,sans-serif; font-size:25px; font-weight:900; letter-spacing:-1.5px; line-height:1; }
+.auth-card .rn-login-logo-dot { color:#ff4d2d; }
+.auth-card .rn-login-home-caption { display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:#555; white-space:nowrap; }
+.auth-card .rn-login-home:hover .rn-login-home-caption, .auth-card .rn-login-home:focus-visible .rn-login-home-caption { color:#ff4d2d; }
+.auth-card .rn-login-home:focus-visible { outline:2px solid #ff4d2d; outline-offset:4px; }

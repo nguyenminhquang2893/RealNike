@@ -1,0 +1,200 @@
+/* =========================
+   PROMOTION PAGE
+========================= */
+
+.promo-page {
+    margin-bottom: 40px;
+}
+
+.promo-hero {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    padding: 40px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #111, #1f1f1f);
+    color: #fff;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+}
+
+.promo-badge {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+}
+
+.promo-hero h1 {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    line-height: 1.2;
+}
+
+.promo-hero p {
+    max-width: 600px;
+    color: #d1d5db;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+.promo-stats {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.promo-stat-card {
+    min-width: 180px;
+    padding: 22px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(10px);
+}
+
+.promo-stat-card strong {
+    display: block;
+    font-size: 13px;
+    color: #d1d5db;
+    margin-bottom: 10px;
+}
+
+.promo-stat-card span {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* =========================
+   PRODUCT HEADER
+========================= */
+
+.promo-product-section {
+    margin-bottom: 30px;
+}
+
+.promo-product-header,
+.promotion-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+.promo-product-header h2,
+.promotion-toolbar h2 {
+    font-size: 28px;
+    font-weight: 800;
+    color: #111;
+    margin-bottom: 6px;
+}
+
+.promotion-toolbar p {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.promo-product-count,
+.promotion-total {
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #111;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================
+   PAGINATION
+========================= */
+
+.pagination-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 50px;
+    flex-wrap: wrap;
+}
+
+.page-btn,
+.page-number {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid #e5e7eb;
+    background: #fff;
+    color: #111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+
+.page-btn:hover,
+.page-number:hover {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+}
+
+.page-number.active {
+    background: #111;
+    color: #fff;
+    border-color: #111;
+}
+
+.page-btn.disabled {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* =========================
+   EMPTY
+========================= */
+
+.empty-products {
+    padding: 60px 20px;
+    text-align: center;
+    border-radius: 20px;
+    background: #f9fafb;
+    color: #6b7280;
+    font-size: 16px;
+    font-weight: 500;
+    margin-top: 30px;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 768px) {
+
+    .promo-hero {
+        padding: 28px;
+    }
+
+    .promo-hero h1 {
+        font-size: 30px;
+    }
+
+    .promo-product-header h2,
+    .promotion-toolbar h2 {
+        font-size: 22px;
+    }
+
+    .promo-stat-card {
+        width: 100%;
+    }
+}

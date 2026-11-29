@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/main :: layout_user}">
+    <head>
+        <title th:fragment="page_title" th:text="${product.name} + ' | RealNike'">Chi tiết sản phẩm</title>
+        <th:block th:fragment="page_user_css">
+            <link rel="preconnect" href="https://fonts.googleapis.com">
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+            <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&display=swap"
+                  rel="stylesheet">
+            <link rel="stylesheet" th:href="@{/css/user/product-detail.css}">
+            <link rel="stylesheet" th:href="@{/css/user/virtual-try-on.css}">
+            <link rel="stylesheet" th:href="@{/css/user/index.css}">
+
+
+        </th:block>
+    </head>
+    <body>
+
+    <div th:fragment="content_user" class="luxury-product-wrapper">
+        <div class="product-left-content">
+            <div class="product-gallery">
+                <div class="rn-editorial"><span>REALNIKE / COLLECTION</span><span>01 — KHÁM PHÁ</span></div>
+                <div class="gallery-grid" id="gallery-container">
+                    <th:block th:each="variant : ${galleryVariants}">
+                        <div th:each="url : ${variant.imageUrls}"
+                             class="img-wrapper"
+                             th:data-color-name="${variant.colorName}">
+                            <img th:src="${url}" class="gallery-img" alt="Ảnh quần áo">
+                        </div>
+                    </th:block>
+                </div>
+                <button id="btn-show-more" class="btn-outline">Xem thêm ảnh</button>
+            </div>
+
+            <div class="product-section product-accordion open">
+                <button type="button" class="product-accordion-toggle">
+                    <span>MÔ TẢ SẢN PHẨM</span>
+                    <span class="accordion-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M6 9L12 15L18 9"
+                                  stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </button>
+
+                <div class="product-accordion-content">
+                    <div class="desc-content">
+                        <p th:text="${product.description} ?: 'Sản phẩm cao cấp với chất liệu bền bỉ, mang lại cảm giác thoải mái khi vận động.'"></p>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+            <div class="product-section product-accordion">
+                <button type="button" class="product-accordion-toggle">
+                    <span>ĐÁNH GIÁ TỪ NGƯỜI MUA</span>
+                    <span class="accordion-icon">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M6 9L12 15L18 9"
+                                  stroke="currentColor"
+                                  stroke-width="1.8"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                </button>
+
+                <div class="product-accordion-content">
+                    <div class="review-box">
+                        <div th:if="${#lists.isEmpty(reviews)}" class="review-empty">
+                            Sản phẩm chưa có đánh giá nào.
+                        </div>
+
+                        <div th:unless="${#lists.isEmpty(reviews)}" class="review-list">
+                            <div th:each="review : ${reviews}" class="review-item">
+
+                                <div class="review-user">
+                                    <img th:src="${review.avatarUrl != null && !review.avatarUrl.isEmpty() ? review.avatarUrl : '/images/default-avatar.png'}"
+                                         alt="Avatar">
+
+                                    <div>
+                                        <strong th:text="${review.userName}"></strong>
+
+                                        <div class="review-stars">
+                                            <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span>
+                                        </div>
+
+                                        <small th:text="${#temporals.format(review.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+                                    </div>
+                                </div>
+
+                                <p class="review-variant" th:if="${review.variantInfo != null}"
+                                   th:text="${'Phân loại: ' + review.variantInfo}">
+                                </p>
+
+                                <p class="review-comment" th:text="${review.comment}"></p>
+
+                                <div th:if="${review.replies != null and !#lists.isEmpty(review.replies)}"
+                                     class="review-replies">
+
+                                    <div th:each="reply : ${review.replies}" class="review-reply">
+                                        <strong>RealNike phản hồi:</strong>
+                                        <p th:text="${reply.comment}"></p>
+                                        <small th:text="${#temporals.format(reply.createdAt, 'dd/MM/yyyy HH:mm')}"></small>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="product-section related-products-section">
+                <span class="section-title">Sản phẩm liên quan</span>
+                <div class="related-grid">
+
+                    <div class="related-card-wrapper"
+                         th:each="p : ${relatedProducts}">
+
+                        <div th:replace="~{fragments/components :: product_card(${p})}"></div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="product-info-sidebar">
+
+
+            <div class="sticky-inner">
+
+
+                <div class="info-header">
+                    <div class="rn-detail-kicker">MOVE YOUR WAY <span></span></div>
+                    <span class="brand-label" th:text="${product.brand} ?: 'REALNIKE'">BRAND</span>
+                    <h1 class="pro-title" th:text="${product.name}">Tên sản phẩm</h1>
+
+                    <div class="pro-price-container" id="product-price-container">
+                        <th:block th:if="${product.hasPromotion}">
+                            <span class="pro-price-discounted" th:text="${#numbers.formatDecimal(product.discountedPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                            <del class="pro-price-original" th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></del>
+
+                            <span class="badge sale" style="padding: 4px 8px; font-size: 14px; border-radius: 4px; margin-left: 10px; background-color: #FF4B1F; color: white;"
+                                  th:if="${product.discountType == 'PERCENT'}"
+                                  th:text="'-' + ${#numbers.formatDecimal(product.promotionDiscountValue, 0, 0)} + '%'"></span>
+                            <span class="badge sale" style="padding: 4px 8px; font-size: 14px; border-radius: 4px; margin-left: 10px; background-color: #FF4B1F; color: white;"
+                                  th:if="${product.discountType != null and product.discountType != 'PERCENT'}"
+                                  th:text="'-' + ${#numbers.formatDecimal(product.promotionDiscountValue, 0, 'COMMA', 0, 'POINT')} + 'đ'"></span>
+                        </th:block>
+                        <th:block th:unless="${product.hasPromotion}">
+                            <span class="pro-price-regular" th:text="${#numbers.formatDecimal(product.originalPrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></span>
+                        </th:block>
+                    </div>
+                </div>
+
+
+                <div class="variant-section">
+                    <h3 class="variant-label">MÀU SẮC: <span id="selected-color-name" style="font-weight: 500; color: #666; text-transform: capitalize; margin-left: 5px;"></span></h3>
+
+                    <div class="color-options" id="color-selector">
+                        <button th:each="variant : ${variants}"
+                                class="color-btn img-color-btn"
+                                th:data-color-name="${variant.colorName}"
+                                th:title="${variant.colorName}">
+                            <img th:if="${!#lists.isEmpty(variant.imageUrls)}" th:src="${variant.imageUrls[0]}" alt="Màu">
+                        </button>
+                    </div>
+                </div>
+
+                <div class="variant-section">
+                    <h3 class="variant-label">KÍCH CỠ</h3>
+
+
+                    <div class="size-options" id="size-container">
+                        <button th:each="variant : ${variants}"
+                                class="size-btn"
+                                th:data-variant-id="${variant.id}"
+                                th:data-color-name="${variant.colorName}"
+                                th:data-price="${variant.price}"
+                                th:data-discounted-price="${variant.discountedPrice}"
+                                th:data-stock="${variant.stockQuantity}"
+                                th:text="${variant.sizeName}"
+                                th:data-promo-type="${product.discountType}"
+                                th:data-promo-val="${product.promotionDiscountValue}">
+                        </button>
+                    </div>
+
+                    <div class="stock-info">
+                        <p class="pro-stock" id="product-stock">Số lượng trong kho: <span>--</span></p>
+                    </div>
+
+                    <div class="size-guide-trigger" id="open-size-guide">
+                        <span>Hướng dẫn chọn size</span>
+                    </div>
+
+                    <div class="size-advice-trigger" id="open-size-advice">
+                        <span>Tư vấn size bằng AI</span>
+                    </div>
+                </div>
+
+                <div class="action-area">
+                    <button class="btn-add-to-cart luxury-btn">
+                        <span>Thêm vào giỏ</span>
+                    </button>
+
+                    <button type="button"
+                            class="btn-try-on"
+                            id="open-try-on-modal"
+                            th:data-product-id="${product.id}">
+                        Thử đồ bằng ảnh của bạn
+                    </button>
+
+                    <button type="button"
+                            class="btn-try-on-history"
+                            id="open-try-on-history"
+                            th:data-product-id="${product.id}">
+                        Xem lịch sử thử đồ
+                    </button>
+                </div>
+
+
+            </div>
+        </div>
+
+
+        <div class="try-on-modal" id="try-on-modal">
+            <div class="try-on-modal-content">
+                <button type="button" class="try-on-close" id="close-try-on-modal">&times;</button>
+
+                <div class="try-on-title">Thử đồ AI</div>
+
+
+                <div class="try-on-subtitle" id="try-on-variant-info">
+                    Chọn ảnh toàn thân rõ người để thử sản phẩm đang chọn.
+                </div>
+
+                <form id="try-on-form">
+                    <div class="try-on-upload">
+                        <strong>Ảnh của bạn</strong>
+                        <p>Khuyến nghị: ảnh toàn thân, 1 người, đủ sáng, không che cơ thể.</p>
+                        <input type="file" id="try-on-person-image" accept="image/jpeg,image/png,image/webp">
+                        <br>
+                        <img id="try-on-preview-img" class="try-on-preview-img" style="display:none" alt="Preview ảnh người dùng">
+                    </div>
+
+                    <button type="submit" class="try-on-submit">Bắt đầu thử đồ</button>
+                    <div id="try-on-message" class="try-on-message"></div>
+                </form>
+
+                <div id="try-on-result-box" class="try-on-result-box" style="display:none">
+                    <div class="try-on-result-header">
+                        <h4>Kết quả thử đồ theo từng màu</h4>
+                        <p>Chọn màu bạn thấy phù hợp nhất để tự động áp dụng vào sản phẩm.</p>
+                    </div>
+
+                    <div id="try-on-results-grid" class="try-on-results-grid"></div>
+                </div>
+
+                <div id="try-on-history-box" class="try-on-history-box" style="display:none">
+                    <div class="try-on-result-header">
+                        <h4>Lịch sử thử đồ gần đây</h4>
+                        <p>Các kết quả bạn đã thử với sản phẩm này.</p>
+                    </div>
+
+                    <div id="try-on-history-grid" class="try-on-results-grid"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="size-guide-modal" id="size-modal">
+            <div class="modal-content" style="max-height: 85vh; overflow-y: auto;">
+                <span class="close-modal" id="close-size-guide">&times;</span>
+                <h2 style="text-align: center; margin-bottom: 25px; font-size: 1.5rem;">BẢNG HƯỚNG DẪN CHỌN SIZE</h2>
+
+                <div class="size-gender-section" style="margin-bottom: 35px;">
+                    <h3 style="color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-male" style="font-size: 1.2em;"></i> DÀNH CHO NAM
+                    </h3>
+
+                    <h4 style="margin: 10px 0; color: #475569;">1. Bảng size Áo Nam</h4>
+                    <table class="size-table">
+                        <tr><th>Size</th><th>Cân nặng (kg)</th><th>Chiều cao (cm)</th></tr>
+                        <tr><td>S</td><td>50 - 58</td><td>160 - 165</td></tr>
+                        <tr><td>M</td><td>59 - 68</td><td>166 - 172</td></tr>
+                        <tr><td>L</td><td>69 - 76</td><td>173 - 178</td></tr>
+                        <tr><td>XL</td><td>77 - 85</td><td>179 - 185</td></tr>
+                        <tr><td>2XL</td><td>86 - 95</td><td>185 - 190</td></tr>
+                    </table>
+
+                    <h4 style="margin: 15px 0 10px; color: #475569;">2. Bảng size Quần Nam</h4>
+                    <table class="size-table">
+                        <tr><th>Size</th><th>Cân nặng (kg)</th><th>Vòng bụng (cm)</th></tr>
+                        <tr><td>29</td><td>50 - 58</td><td>73 - 75</td></tr>
+                        <tr><td>30</td><td>59 - 65</td><td>76 - 78</td></tr>
+                        <tr><td>31</td><td>66 - 72</td><td>79 - 81</td></tr>
+                        <tr><td>32</td><td>73 - 80</td><td>82 - 84</td></tr>
+                        <tr><td>33</td><td>81 - 88</td><td>85 - 87</td></tr>
+                        <tr><td>34</td><td>89 - 95</td><td>88 - 90</td></tr>
+                    </table>
+                </div>
+
+                <div class="size-gender-section">
+                    <h3 style="color: #e11d48; border-bottom: 2px solid #e11d48; padding-bottom: 8px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-female" style="font-size: 1.2em;"></i> DÀNH CHO NỮ
+                    </h3>
+
+                    <h4 style="margin: 10px 0; color: #475569;">1. Bảng size Áo Nữ</h4>
+                    <table class="size-table">
+                        <tr><th>Size</th><th>Cân nặng (kg)</th><th>Chiều cao (cm)</th></tr>
+                        <tr><td>S</td><td>40 - 47</td><td>150 - 155</td></tr>
+                        <tr><td>M</td><td>48 - 54</td><td>156 - 160</td></tr>
+                        <tr><td>L</td><td>55 - 59</td><td>161 - 165</td></tr>
+                        <tr><td>XL</td><td>60 - 65</td><td>166 - 170</td></tr>
+                    </table>
+
+                    <h4 style="margin: 15px 0 10px; color: #475569;">2. Bảng size Quần Nữ</h4>
+                    <table class="size-table">
+                        <tr><th>Size</th><th>Cân nặng (kg)</th><th>Vòng eo (cm)</th></tr>
+                        <tr><td>26 (S)</td><td>40 - 45</td><td>64 - 66</td></tr>
+                        <tr><td>27 (M)</td><td>46 - 50</td><td>67 - 69</td></tr>
+                        <tr><td>28 (L)</td><td>51 - 55</td><td>70 - 72</td></tr>
+                        <tr><td>29 (XL)</td><td>56 - 60</td><td>73 - 75</td></tr>
+                        <tr><td>30 (2XL)</td><td>61 - 65</td><td>76 - 78</td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="size-advice-modal" id="size-advice-modal">
+            <div class="size-advice-content">
+                <button type="button" class="size-advice-close" id="close-size-advice">&times;</button>
+
+                <h2>Tư vấn size bằng AI</h2>
+                <p class="size-advice-subtitle">
+                    Nhập thông tin cơ thể để AI gợi ý size phù hợp với sản phẩm này.
+                </p>
+
+                <form id="size-advice-form">
+                    <input type="hidden" id="size-advice-product-id" th:value="${product.id}">
+                    <input type="hidden" id="size-advice-product-name" th:value="${product.name}">
+                    <input type="hidden" id="size-advice-brand" th:value="${product.brand}">
+                    <input type="hidden" id="size-advice-material" th:value="${product.material}">
+                    <input type="hidden" id="size-advice-gender" th:value="${product.gender}">
+
+                    <div class="size-advice-grid">
+                        <label>
+                            Chiều cao cm
+                            <input type="number"
+                                   id="customer-height"
+                                   min="100"
+                                   max="220"
+                                   step="1"
+                                   required
+                                   onkeydown="return event.key !== '-'">
+                        </label>
+
+                        <label>
+                            Cân nặng kg
+                            <input type="number"
+                                   id="customer-weight"
+                                   min="30"
+                                   max="180"
+                                   step="1"
+                                   required
+                                   onkeydown="return event.key !== '-'">
+                        </label>
+
+                        <label>
+                            Giới tính
+                            <select id="customer-gender" required>
+                                <option value="">Chọn giới tính</option>
+                                <option value="NAM">Nam</option>
+                                <option value="NU">Nữ</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Form mong muốn
+                            <select id="fit-preference">
+                                <option value="Vừa vặn">Vừa vặn</option>
+                                <option value="Ôm người">Ôm người</option>
+                                <option value="Rộng thoải mái">Rộng thoải mái</option>
+                            </select>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn-size-advice-submit">
+                        NHẬN TƯ VẤN SIZE
+                    </button>
+                </form>
+
+                <div id="size-advice-loading" class="size-advice-loading" style="display:none;">
+                    AI đang tư vấn size...
+                </div>
+
+                <div id="size-advice-result" class="size-advice-result" style="display:none;"></div>
+            </div>
+        </div>
+
+        <div class="image-zoom-modal" id="imageZoomModal">
+            <button type="button" class="zoom-close" id="zoomClose">&times;</button>
+
+            <img id="zoomMainImg"
+                 class="zoom-main-img"
+                 src=""
+                 alt="Ảnh sản phẩm">
+
+            <div class="zoom-thumbnails" id="zoomThumbnails"></div>
+        </div>
+
+    </div>
+
+    <th:block th:fragment="page_user_js">
+        <script th:src="@{/js/user/product-detail.js}"></script>
+        <script th:src="@{/js/user/virtual-try-on.js}"></script>
+    </th:block>
+</body>
+</html>

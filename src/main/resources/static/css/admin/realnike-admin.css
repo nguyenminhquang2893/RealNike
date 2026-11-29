@@ -1,0 +1,155 @@
+/* REALNIKE ADMIN — Unified editorial commerce design
+   Loads LAST after each page's original CSS; keeps Thymeleaf, routes, forms and JS untouched. */
+:root {
+ --rn-orange:#ff4d2d; --rn-orange-dark:#e63e21; --rn-orange-soft:#fff0eb;
+ --rn-black:#171717; --rn-muted:#737983; --rn-line:#e8e9ed;
+ --rn-bg:#f7f8fa; --rn-white:#fff; --primary:var(--rn-orange);
+ --bg-sidebar:#fff; --sidebar-active:var(--rn-orange); --text-main:#171717;
+ --text-muted:#596171; --border-color:#e8e9ed;
+}
+html {scroll-behavior:smooth}
+body {background:var(--rn-bg)!important;color:var(--rn-black)!important;font-family:'Plus Jakarta Sans',Arial,sans-serif!important}
+.sidebar {background:#fff!important;border-right:1px solid var(--rn-line)!important;box-shadow:none!important;padding:24px 15px!important}
+.sidebar-brand {display:block!important;color:#111!important;font-size:25px!important;font-weight:800!important;letter-spacing:-1.5px!important;text-decoration:none!important;margin:10px 12px 28px!important;padding:0!important;font-style:normal!important;white-space:nowrap}
+.sidebar-brand .brand-divider {color:var(--rn-orange);margin:0 3px;font-weight:600}
+.sidebar-brand small {font-size:10px;letter-spacing:2px;color:var(--rn-orange);font-weight:800}
+.sidebar-menu {overflow-y:auto!important;scrollbar-width:thin}
+.sidebar-menu li {list-style:none}
+.sidebar .menu-item {display:flex!important;align-items:center!important;gap:12px!important;min-height:46px!important;margin:2px 0 5px!important;padding:9px 12px!important;border-radius:9px!important;color:#31363f!important;background:transparent!important;box-shadow:none!important;font-weight:600!important;font-size:13px!important;transform:none!important;transition:background .16s,color .16s!important}
+.sidebar .menu-item i:first-child {flex:none!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:20px!important;height:24px!important;margin:0!important;border:0!important;background:transparent!important;color:inherit!important;font-size:16px!important;border-radius:0!important}
+.sidebar .menu-item:hover {background:#f4f5f7!important;color:#111!important;transform:none!important}
+.sidebar .menu-item.active,.sidebar .menu-item.active:hover {background:var(--rn-orange)!important;color:#fff!important}
+.sidebar .menu-item.active i {color:#fff!important}
+.sidebar-footer {border-top:1px solid var(--rn-line)!important;padding-top:14px!important}
+.sidebar-footer .logout-link {color:#e3422d!important}
+.sidebar-footer .logout-link:hover {background:var(--rn-orange-soft)!important;color:#db3b24!important}
+.main-content {background:var(--rn-bg)!important;min-width:0!important}
+.main-content h1,.main-content .page-title {color:#151515!important;letter-spacing:-.045em!important;font-weight:800!important}
+.main-content h2,.main-content h3 {color:#171717;letter-spacing:-.025em}
+.page-subtitle,.main-content .text-muted {color:var(--rn-muted)!important}
+/* Unified surfaces */
+.card-glass,.dashboard-section,.stat-card,.filter-container,.filter-card,.table-container,.content-card,.admin-card,.card,.form-card,.search-container,.user-table-container,.order-table-container,.chart-section,.top-products-section,.product-table-wrapper {border:1px solid var(--rn-line)!important;border-radius:15px!important;background:#fff!important;box-shadow:0 5px 24px rgba(20,26,38,.035)!important;backdrop-filter:none!important}
+/* Dashboard statistics */
+.dashboard-stats {gap:16px!important}
+.dashboard-stats .stat-card {border:1px solid var(--rn-line)!important;border-radius:16px!important;box-shadow:0 6px 20px rgba(20,26,38,.035)!important;min-height:145px!important;background:#fff!important;color:var(--rn-black)!important}
+.dashboard-stats .stat-card:first-child {background:#fff8f5!important;border-color:#ffdfd5!important}
+.dashboard-stats .stat-card strong,.dashboard-stats .stat-card h2,.dashboard-stats .stat-card .stat-value {color:#171717!important;font-weight:800!important;text-shadow:none!important}
+.dashboard-stats .stat-card:first-child strong,.dashboard-stats .stat-card:first-child h2,.dashboard-stats .stat-card:first-child .stat-value {color:var(--rn-orange)!important}
+.dashboard-stats .stat-card i {color:var(--rn-orange)!important;opacity:.85}
+/* Tables — quiet, legible, consistent */
+.main-content table {width:100%;border-collapse:collapse!important;background:#fff;color:#24262b}
+.main-content table thead th,.main-content table th {background:#f7f8fa!important;color:#424853!important;font-size:12px!important;font-weight:700!important;letter-spacing:.01em;border-bottom:1px solid var(--rn-line)!important}
+.main-content table td {border-bottom:1px solid #eef0f2!important;vertical-align:middle}
+.main-content table tbody tr:hover {background:#fcfcfd!important}
+.main-content table tbody tr:last-child td {border-bottom:0!important}
+.product-thumb {object-fit:cover!important;border:1px solid #eceef0!important;border-radius:8px!important}
+/* Buttons — neutral utility actions, orange for primary CTA */
+.main-content .btn-primary,.main-content .btn-add,.main-content .btn-search,.main-content .btn-save,.main-content button[type=submit].btn-primary {background:var(--rn-orange)!important;color:#fff!important;border:1px solid var(--rn-orange)!important;border-radius:9px!important;box-shadow:none!important;transition:background .16s ease,transform .16s ease!important}
+.main-content .btn-primary:hover,.main-content .btn-add:hover,.main-content .btn-search:hover,.main-content .btn-save:hover {background:var(--rn-orange-dark)!important;border-color:var(--rn-orange-dark)!important;transform:translateY(-1px)}
+.main-content .btn-secondary,.main-content .btn-cancel,.main-content .btn-clear-search {background:#f4f5f6!important;color:#24262b!important;border:1px solid #e8e9ed!important;border-radius:9px!important;box-shadow:none!important}
+/* Standardize row actions; no saturated cyan/yellow/red square icons */
+.main-content .action-btns,.main-content .action-buttons {display:flex;align-items:center;gap:7px;flex-wrap:nowrap}
+.main-content .btn-action {display:inline-flex!important;align-items:center!important;justify-content:center!important;width:34px!important;height:34px!important;min-width:34px!important;padding:0!important;border:1px solid #ebedf0!important;border-radius:9px!important;background:#f7f8fa!important;color:#424954!important;box-shadow:none!important;transform:none!important;transition:background .15s,color .15s,border-color .15s!important}
+.main-content .btn-action i {color:inherit!important;font-size:13px!important}
+.main-content .btn-action:hover {background:#eceff2!important;color:#111!important;border-color:#e2e4e8!important}
+.main-content .btn-action.btn-warning,.main-content .btn-action.btn-primary {background:var(--rn-orange-soft)!important;color:var(--rn-orange)!important;border-color:#ffe4dc!important}
+.main-content .btn-action.btn-warning:hover,.main-content .btn-action.btn-primary:hover {background:#ffded4!important}
+.main-content .btn-action.btn-info {background:#f5f6f8!important;color:#424954!important;border-color:#ebedf0!important}
+.main-content .btn-action.btn-danger {background:#fff1f0!important;color:#d94b40!important;border-color:#ffe7e4!important}
+.main-content .btn-action.btn-danger:hover {background:#ffe2de!important}
+/* Badges */
+.main-content .badge-active,.main-content .status-active {display:inline-block;background:#e9f8ee!important;color:#168348!important;border-radius:999px!important;padding:5px 10px!important;font-size:12px!important;font-weight:700!important}
+.main-content .badge-inactive,.main-content .status-locked {background:#fff0eb!important;color:#b84b2d!important;border-radius:999px!important;padding:5px 10px!important}
+/* Inputs, filters, pagination */
+.main-content input:not([type=checkbox]):not([type=radio]),.main-content select,.main-content textarea {border:1px solid #dfe3e8;border-radius:9px;box-shadow:none}
+.main-content input:focus,.main-content select:focus,.main-content textarea:focus {outline:0!important;border-color:var(--rn-orange)!important;box-shadow:0 0 0 3px rgba(255,77,45,.11)!important}
+.main-content .admin-pagination a.active,.main-content .pagination .active a,.main-content .status-tab.active {background:var(--rn-orange)!important;color:#fff!important;border-color:var(--rn-orange)!important}
+.main-content .status-tab {border-radius:9px!important}
+.main-content .alert-success {border-left:3px solid #159957}
+.main-content .alert-danger,.main-content .alert-error {border-left:3px solid var(--rn-orange)}
+/* Modal */
+.main-content .modal-content,.main-content .modal-dialog,.main-content .modal-box {border-radius:15px!important;box-shadow:0 20px 65px rgba(0,0,0,.13)!important}
+/* Responsive */
+@media(max-width:1000px){.sidebar{width:235px!important}.main-content{margin-left:235px!important}.sidebar .menu-item{font-size:12px!important}}
+@media(max-width:760px){.sidebar{position:relative!important;width:100%!important;height:auto!important;padding:14px!important}.sidebar-menu{display:flex!important;overflow-x:auto!important;gap:8px!important}.sidebar-menu li{flex-shrink:0}.sidebar-footer{display:none!important}.main-content{margin-left:0!important;width:100%!important;padding:18px!important}.layout{display:block!important}.main-content table{min-width:620px}.card-glass,.table-container{overflow-x:auto}}
+
+
+/* =============================================================
+   REALNIKE — SIDEBAR ICON REFINEMENT (2026-11-05)
+   Removes icon tiles / dark squares while preserving Font Awesome.
+   ============================================================= */
+.sidebar .sidebar-menu .menu-item,
+.sidebar .sidebar-menu .menu-item.active {
+ text-decoration: none !important;
+}
+.sidebar .sidebar-menu .menu-item > i,
+.sidebar .sidebar-menu .menu-item > svg,
+.sidebar .sidebar-menu .menu-item > .icon,
+.sidebar .sidebar-menu .menu-item > .menu-icon,
+.sidebar .sidebar-menu .menu-item > .icon-wrapper,
+.sidebar .sidebar-menu .menu-item > .icon-box,
+.sidebar .sidebar-menu .menu-item > span:first-child:not(:last-child):has(i) {
+ display: inline-flex !important;
+ align-items: center !important;
+ justify-content: center !important;
+ flex: 0 0 20px !important;
+ width: 20px !important;
+ min-width: 20px !important;
+ height: 20px !important;
+ min-height: 20px !important;
+ padding: 0 !important;
+ margin: 0 !important;
+ background: transparent !important;
+ background-color: transparent !important;
+ border: 0 !important;
+ border-radius: 0 !important;
+ box-shadow: none !important;
+ outline: 0 !important;
+ color: inherit !important;
+ opacity: 1 !important;
+ transform: none !important;
+}
+.sidebar .sidebar-menu .menu-item > i::before,
+.sidebar .sidebar-menu .menu-item > .icon i::before,
+.sidebar .sidebar-menu .menu-item > .menu-icon i::before,
+.sidebar .sidebar-menu .menu-item > .icon-wrapper i::before {
+ background: none !important;
+ box-shadow: none !important;
+}
+.sidebar .sidebar-menu .menu-item i,
+.sidebar .sidebar-menu .menu-item svg {
+ font-size: 17px !important;
+ line-height: 1 !important;
+ color: inherit !important;
+ filter: none !important;
+ text-shadow: none !important;
+}
+.sidebar .sidebar-menu .menu-item.active > i,
+.sidebar .sidebar-menu .menu-item.active > svg,
+.sidebar .sidebar-menu .menu-item.active i,
+.sidebar .sidebar-menu .menu-item.active svg {
+ color: #fff !important;
+ fill: none;
+}
+.sidebar .sidebar-menu .menu-item > span:last-child {
+ flex: 1 1 auto;
+ min-width: 0;
+ background: transparent !important;
+ color: inherit !important;
+ font-weight: 600;
+}
+.sidebar .sidebar-menu .menu-item:focus-visible {
+ outline: 2px solid var(--rn-orange) !important;
+ outline-offset: 3px !important;
+}
+/* Keep action icons understated and semantically colored. */
+.main-content .btn-action i,
+.main-content .btn-action svg {
+ background: transparent !important;
+ box-shadow: none !important;
+ filter: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+ .sidebar .menu-item,
+ .main-content .btn-action { transition: none !important; }
+}

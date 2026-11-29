@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: layout}">
+    <head>
+        <th:block th:fragment="page_admin_css">
+            <link rel="stylesheet" th:href="@{/css/admin/product.css}">
+            <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+        </th:block>
+    </head>
+
+    <body>
+
+        <div th:fragment="content">
+            <div class="product-container">
+                <div class="header-flex">
+                    <div>
+                        <h1 class="page-title mt-2">Quản lý Sản phẩm</h1>
+                        <p class="page-subtitle">Danh sách sản phẩm gốc</p>
+                    </div>
+
+                    <div class="header-actions">
+                        <form class="search-form" th:action="@{/admin/products}" method="get">
+                            <input type="text" name="keyword" th:value="${keyword}" placeholder="Tìm kiếm tên..." class="search-input">
+                            <button type="submit" class="btn-search"><i class="fas fa-search"></i></button>
+                            <a th:if="${keyword != null or categoryId != null}" th:href="@{/admin/products}" class="btn-clear-search">Bỏ lọc</a>
+                        </form>
+
+                        <button class="btn-primary" id="btnAddProduct"><i class="fas fa-plus"></i> Thêm Sản Phẩm</button>
+                    </div>
+                </div>
+
+                <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+                <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+                <div class="card-glass">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Ảnh</th>
+                            <th>Tên Sản Phẩm</th>
+                            <th>Thương Hiệu</th>
+                            <th>Giá Gốc</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="prod : ${products}">
+                            <td th:text="${prod.id}"></td>
+                            <td>
+                                <img th:if="${prod.primaryImageUrl != null}" th:src="${prod.primaryImageUrl}" class="product-thumb">
+                            </td>
+                            <td th:text="${prod.name}"></td>
+                            <td th:text="${prod.brand}"></td>
+                            <td th:text="${#numbers.formatDecimal(prod.originalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <span th:text="${prod.status}"
+                                      th:classappend="${prod.status == 'ACTIVE'} ? 'badge-active' : 'badge-inactive'">
+                                </span>
+                            </td>
+
+                            <td>
+                                <div class="action-btns">
+                                    <button class="btn-action btn-warning edit-btn"
+                                            th:data-id="${prod.id}"
+                                            th:data-name="${prod.name}"
+                                            th:data-brand="${prod.brand}"
+                                            th:data-material="${prod.material}"
+                                            th:data-description="${prod.description}"
+                                            th:data-gender="${prod.gender}"
+                                            th:data-status="${prod.status}"
+                                            th:data-category="${prod.categoryId}"
+                                            title="Sửa thông tin gốc">
+                                        <i class="fas fa-pen"></i>
+                                    </button>
+
+                                    <a th:href="@{/admin/products/{id}/variants(id=${prod.id})}" class="btn-action btn-info" title="Quản lý Biến thể (Màu, Size, Ảnh)">
+                                        <i class="fas fa-boxes"></i>
+                                    </a>
+
+                                    <form th:action="@{/admin/products/{id}/delete(id=${prod.id})}"
+                                          method="post"
+                                          class="form-delete d-inline">
+
+                                        <input type="hidden" name="page" th:value="${currentPage}">
+                                        <input type="hidden" name="size" th:value="${size}">
+
+                                        <button type="submit" class="btn-action btn-danger" title="Xóa">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="admin-pagination" th:if="${totalPages > 1}">
+                        <a th:classappend="${currentPage == 0} ? ' disabled'"
+                           th:href="@{/admin/products(page=${currentPage - 1}, size=${size})}">
+                            Trước
+                        </a>
+
+                        <th:block th:each="i : ${#numbers.sequence(0, totalPages - 1)}">
+                            <a th:classappend="${i == currentPage} ? ' active'"
+                               th:text="${i + 1}"
+                               th:href="@{/admin/products(page=${i}, size=${size})}">
+                            </a>
+                        </th:block>
+
+                        <a th:classappend="${currentPage + 1 >= totalPages} ? ' disabled'"
+                           th:href="@{/admin/products(page=${currentPage + 1}, size=${size})}">
+                            Sau
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div id="productModal" class="modal-overlay">
+                <div class="modal-content modal-lg">
+                    <div class="modal-header">
+                        <h2 id="modalTitle">Thêm Sản Phẩm Mới</h2>
+                        <span class="close-modal">&times;</span>
+                    </div>
+                    <form id="productForm" th:action="@{/admin/products/save}" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="id" id="prodId">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label>Tên sản phẩm *</label>
+                                <input type="text" name="name" id="prodName" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Thương hiệu</label>
+                                <input type="text" name="brand" id="prodBrand">
+                            </div>
+                            <div class="form-group">
+                                <label>Chất liệu</label>
+                                <input type="text" name="material" id="prodMaterial">
+                            </div>
+                            <div class="form-group">
+                                <label>Giới tính</label>
+                                <select name="gender" id="prodGender">
+                                    <option value="UNISEX">Unisex</option>
+                                    <option value="MALE">Nam</option>
+                                    <option value="FEMALE">Nữ</option>
+                                </select>
+                            </div>
+
+
+                            <div class="form-group">
+                                <label>Danh mục</label>
+                                <select name="categoryId" id="productCategory" class="form-control select-search" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="cat : ${categories}"
+                                            th:value="${cat.id}"
+                                            th:text="${cat.name}">
+                                    </option>
+                                </select>
+                            </div>
+
+
+
+                            <div class="form-group">
+                                <label>Trạng thái</label>
+                                <select name="status" id="prodStatus">
+                                    <option value="ACTIVE">Hoạt động</option>
+                                    <option value="INACTIVE">Ẩn</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Mô tả chi tiết</label>
+                            <textarea name="description" id="prodDesc" rows="4"></textarea>
+                        </div>
+                        <section class="rn-variant-builder">
+                            <h3>Màu sắc và kích thước</h3>
+                            <p id="rnVariantHint">Chọn màu và size để tạo biến thể. Ảnh đầu tiên mỗi màu dùng cho AI.</p>
+                            <div class="rn-options" id="rnColors">
+                                <label th:each="c : ${colors}"><input type="checkbox" name="newColorIds" th:value="${c.id}" th:data-label="${c.colorName}"><span th:text="${c.colorName}"></span></label>
+                            </div>
+                            <div class="rn-options" id="rnSizes">
+                                <label th:each="z : ${sizes}"><input type="checkbox" name="newSizeIds" th:value="${z.id}" th:data-label="${z.sizeName}"><span th:text="${z.sizeName}"></span></label>
+                            </div>
+                            <div id="rnColorImages"></div>
+                            <div id="rnVariantRows"></div>
+                        </section>
+                        <div class="modal-footer">
+                            <button type="button" class="btn-cancel close-modal-btn">Hủy</button>
+                            <button type="submit" class="btn-save">Lưu Sản Phẩm</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <th:block th:fragment="page_js">
+            <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+            <script th:src="@{/js/admin/product/product.js}"></script>
+        </th:block>
+
+    </body>
+</html>

@@ -1,0 +1,431 @@
+/* ==========================================================
+   RealNike – storefront theme
+   Nạp SAU index.css / category.css / product-detail.css để ghi đè.
+   Bảng màu:
+     --rn-ink      #14151A  chữ, nút chính
+     --rn-paper    #FFFFFF  nền
+     --rn-fog      #F2F2F0  nền khối phụ
+     --rn-flame    #FF4B1F  màu nhấn chính (sale, CTA)
+     --rn-cobalt   #2B3BFF  màu nhấn phụ (hover, focus, link)
+   Font: Barlow Condensed (tiêu đề) + Be Vietnam Pro (nội dung) – đều hỗ trợ tiếng Việt
+   ========================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,800;1,800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap&subset=vietnamese');
+
+:root {
+    --rn-ink: #14151A;
+    --rn-paper: #FFFFFF;
+    --rn-fog: #F2F2F0;
+    --rn-flame: #FF4B1F;
+    --rn-cobalt: #2B3BFF;
+    --rn-line: #E3E3DF;
+    --rn-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    --rn-body: 'Be Vietnam Pro', system-ui, sans-serif;
+}
+
+body {
+    font-family: var(--rn-body);
+    color: var(--rn-ink);
+    background: var(--rn-paper);
+}
+
+:focus-visible {
+    outline: 3px solid var(--rn-cobalt);
+    outline-offset: 2px;
+}
+
+/* ---------- HERO (slide 1) ---------- */
+.hero-slider .hero-rn {
+    position: relative;
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    padding: 56px clamp(20px, 6vw, 96px);
+    background: var(--rn-flame);
+    color: var(--rn-ink);
+    overflow: hidden;
+}
+
+/* khối chéo màu ink – tạo cảm giác tốc độ, chỉ dùng ở hero */
+.hero-slider .hero-rn::before {
+    content: "";
+    position: absolute;
+    top: 0; right: -8%;
+    width: 46%; height: 100%;
+    background: var(--rn-ink);
+    transform: skewX(-14deg);
+}
+
+.hero-slider .hero-rn::after {
+    content: "REAL";
+    position: absolute;
+    right: 3%; bottom: -6%;
+    font: italic 800 clamp(120px, 22vw, 340px)/0.8 var(--rn-display);
+    color: transparent;
+    -webkit-text-stroke: 2px rgba(255, 255, 255, .55);
+    pointer-events: none;
+}
+
+.hero-rn .hero-adidas-content {
+    position: relative;
+    z-index: 2;
+    max-width: 620px;
+}
+
+.hero-rn h1 {
+    margin: 0 0 18px;
+    font: italic 800 clamp(56px, 9vw, 128px)/0.88 var(--rn-display);
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+    color: var(--rn-ink);
+}
+
+.hero-rn p {
+    max-width: 440px;
+    margin: 0 0 28px;
+    font-size: 17px;
+    line-height: 1.6;
+    font-weight: 500;
+}
+
+.hero-rn .hero-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.hero-rn .hero-btn {
+    display: inline-block;
+    padding: 15px 34px;
+    font: 800 20px/1 var(--rn-display);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    text-decoration: none;
+    border-radius: 999px;
+    border: 2px solid var(--rn-ink);
+    transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+
+.hero-rn .hero-btn.primary { background: var(--rn-ink); color: #fff; }
+.hero-rn .hero-btn.secondary { background: transparent; color: var(--rn-ink); }
+.hero-rn .hero-btn:hover { transform: translateY(-2px); }
+.hero-rn .hero-btn.primary:hover { background: var(--rn-cobalt); border-color: var(--rn-cobalt); }
+.hero-rn .hero-btn.secondary:hover { background: var(--rn-ink); color: #fff; }
+
+/* ---------- BANNER (slide 2, thay video Uniqlo) ---------- */
+.hero-slider .uniqlo-video.rn-banner {
+    position: relative;
+    min-height: 520px;
+    display: flex;
+    align-items: flex-end;
+    padding: 56px clamp(20px, 6vw, 96px);
+    background: var(--rn-cobalt);
+    color: #fff;
+    overflow: hidden;
+}
+
+.rn-banner .uniqlo-video-bg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+}
+
+.rn-banner .uniqlo-video-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(20, 21, 26, .65), rgba(20, 21, 26, 0) 60%);
+}
+
+.rn-banner .uniqlo-video-content { position: relative; z-index: 2; max-width: 560px; }
+
+.rn-banner h2 {
+    margin: 0 0 12px;
+    font: italic 800 clamp(44px, 7vw, 96px)/0.9 var(--rn-display);
+    text-transform: uppercase;
+}
+
+.rn-banner p { margin: 0; font-size: 17px; line-height: 1.6; }
+
+/* ---------- KHỐI SẢN PHẨM ---------- */
+.home-section { padding: 56px clamp(16px, 4vw, 64px) 8px; }
+
+.section-heading-premium,
+.section-heading-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.section-heading-premium h2,
+.section-heading-row h2 {
+    margin: 0;
+    font: italic 800 clamp(34px, 4.6vw, 56px)/0.95 var(--rn-display);
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+}
+
+/* nhãn trạng thái dạng tem dán (có ý nghĩa thông tin, không phải trang trí) */
+.section-heading-premium .section-tag {
+    order: -1;
+    padding: 5px 12px;
+    font: 700 13px/1 var(--rn-body);
+    color: #fff;
+    background: var(--rn-flame);
+    border-radius: 4px;
+    transform: rotate(-2deg);
+}
+.section-heading-premium .section-tag.subtle { background: var(--rn-ink); }
+
+.link-view-all {
+    margin-left: auto;
+    font-weight: 700;
+    color: var(--rn-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+.link-view-all:hover { color: var(--rn-cobalt); }
+
+.section-subtitle { margin: 6px 0 0; color: #5d5e66; }
+.product-count { font-weight: 600; color: #5d5e66; }
+
+/* ---------- LƯỚI & THẺ SẢN PHẨM (fragments/components.html) ---------- */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 28px 20px;
+}
+
+.adidas-card { background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+.adidas-card-link { color: var(--rn-ink); text-decoration: none; display: block; }
+
+.adidas-card-image { overflow: hidden; background: var(--rn-fog); }
+.adidas-card-image img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    display: block;
+    transition: transform .25s ease;
+}
+.adidas-card:hover .adidas-card-image img { transform: scale(1.04); }
+
+.adidas-card-info { padding: 12px 2px 0; }
+.adidas-price-line { font-weight: 800; font-size: 17px; }
+.adidas-price-sale { color: var(--rn-flame); }
+.adidas-original-line { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 13px; }
+.adidas-price-old { color: #8a8b93; text-decoration: line-through; }
+.adidas-discount-percent {
+    padding: 2px 7px;
+    color: #fff;
+    background: var(--rn-flame);
+    font-weight: 800;
+    border-radius: 4px;
+}
+.adidas-product-name { margin: 8px 0 2px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.adidas-product-category { margin: 0; font-size: 13px; color: #6b6c75; }
+
+/* ---------- PHÂN TRANG ---------- */
+.pagination-wrap {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 44px 0 64px;
+    flex-wrap: wrap;
+}
+
+.pagination-wrap .page-btn,
+.pagination-wrap .page-number {
+    min-width: 42px;
+    padding: 10px 16px;
+    font-weight: 700;
+    text-align: center;
+    color: var(--rn-ink);
+    text-decoration: none;
+    border: 2px solid var(--rn-ink);
+    border-radius: 999px;
+    background: transparent;
+}
+
+.pagination-wrap .page-number.active,
+.pagination-wrap .page-btn:hover:not(.disabled),
+.pagination-wrap .page-number:hover {
+    background: var(--rn-ink);
+    color: #fff;
+}
+
+.pagination-wrap .disabled { opacity: .35; pointer-events: none; }
+
+.empty-products, .empty-msg { padding: 56px 0; text-align: center; color: #5d5e66; }
+
+/* ---------- TRANG DANH MỤC ---------- */
+.breadcrumb a { color: var(--rn-ink); font-weight: 600; }
+.breadcrumb a:hover { color: var(--rn-cobalt); }
+
+.sidebar-filter {
+    background: var(--rn-fog);
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.sidebar-filter h3 {
+    margin: 0 0 18px;
+    font: italic 800 30px/1 var(--rn-display);
+    text-transform: uppercase;
+}
+
+.sidebar-filter input[type="number"],
+.sidebar-filter select {
+    border: 2px solid var(--rn-line);
+    border-radius: 10px;
+    background: #fff;
+    font-family: var(--rn-body);
+}
+
+.sidebar-filter input:focus,
+.sidebar-filter select:focus { border-color: var(--rn-cobalt); outline: none; }
+
+.sidebar-filter input[type="checkbox"] { accent-color: var(--rn-flame); }
+
+.btn-filter {
+    width: 100%;
+    padding: 14px;
+    font: 800 19px/1 var(--rn-display);
+    letter-spacing: .04em;
+    color: #fff;
+    background: var(--rn-ink);
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+.btn-filter:hover { background: var(--rn-flame); }
+
+.btn-clear {
+    display: block;
+    margin-top: 12px;
+    text-align: center;
+    font-weight: 600;
+    color: var(--rn-ink);
+    text-decoration: underline;
+}
+
+/* ---------- TRANG CHI TIẾT SẢN PHẨM ---------- */
+.luxury-product-wrapper .pro-title {
+    font: italic 800 clamp(34px, 4vw, 52px)/0.95 var(--rn-display);
+    text-transform: uppercase;
+}
+
+.luxury-product-wrapper .brand-label { color: var(--rn-flame); font-weight: 700; }
+.luxury-product-wrapper .pro-price-discounted { color: var(--rn-flame); font-weight: 800; }
+
+.luxury-product-wrapper .size-btn,
+.luxury-product-wrapper .color-btn { border-radius: 10px; border: 2px solid var(--rn-line); }
+
+.luxury-product-wrapper .size-btn.active,
+.luxury-product-wrapper .size-btn.selected,
+.luxury-product-wrapper .color-btn.active,
+.luxury-product-wrapper .color-btn.selected {
+    border-color: var(--rn-ink);
+    box-shadow: 0 0 0 2px var(--rn-ink);
+}
+
+.luxury-btn,
+.btn-add-to-cart {
+    background: var(--rn-flame);
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    font: 800 21px/1 var(--rn-display);
+    letter-spacing: .04em;
+    transition: background .15s ease, transform .15s ease;
+}
+.luxury-btn:hover,
+.btn-add-to-cart:hover { background: var(--rn-ink); transform: translateY(-2px); }
+
+.btn-try-on {
+    border: 2px solid var(--rn-ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--rn-ink);
+    font-weight: 700;
+}
+.btn-try-on:hover { background: var(--rn-ink); color: #fff; }
+
+/* ---------- HEADER / FOOTER ---------- */
+.site-header { background: #fff; border-bottom: 2px solid var(--rn-ink); }
+.site-header .logo {
+    font: italic 800 34px/1 var(--rn-display);
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: var(--rn-ink);
+    text-decoration: none;
+}
+.site-header .logo:hover { color: var(--rn-flame); }
+.site-header .main-nav a { font-weight: 700; color: var(--rn-ink); }
+.site-header .main-nav a:hover { color: var(--rn-flame); }
+.site-header .mega-title { font-family: var(--rn-display); font-size: 20px; font-weight: 800; text-transform: uppercase; }
+.site-header .cart-badge { background: var(--rn-flame); color: #fff; }
+.luxury-search input { border-radius: 999px; }
+.luxury-search input:focus { outline: 2px solid var(--rn-cobalt); }
+
+.site-footer { background: var(--rn-ink); color: #d7d8de; }
+.site-footer h3 { font: italic 800 24px/1 var(--rn-display); text-transform: uppercase; color: #fff; }
+.site-footer a { color: #d7d8de; }
+.site-footer a:hover { color: var(--rn-flame); }
+.site-footer .sale-link a { color: var(--rn-flame); font-weight: 700; }
+.site-footer .email-form input { border-radius: 999px 0 0 999px; border: 0; }
+.site-footer .email-form button {
+    padding: 0 20px; border: 0; border-radius: 0 999px 999px 0;
+    background: var(--rn-flame); color: #fff; font-weight: 700; cursor: pointer;
+}
+.site-footer .email-form button:hover { background: #fff; color: var(--rn-ink); }
+
+/* ---------- ĐĂNG NHẬP / ĐĂNG KÝ ---------- */
+.auth-visual { background: var(--rn-flame); }
+.auth-visual-content h1 {
+    font: italic 800 clamp(48px, 6vw, 88px)/0.9 var(--rn-display);
+    text-transform: uppercase;
+    color: var(--rn-ink);
+}
+.auth-video-overlay { background: linear-gradient(0deg, rgba(20,21,26,.7), rgba(20,21,26,.1)); }
+.auth-video + .auth-video-overlay ~ .auth-visual-content h1,
+.auth-visual.video .auth-visual-content h1 { color: #fff; }
+.brand-adidos { font: italic 800 40px/1 var(--rn-display); text-transform: uppercase; }
+.btn-adidos {
+    background: var(--rn-flame) !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    color: #fff !important;
+    font: 800 20px/1 var(--rn-display) !important;
+    letter-spacing: .04em;
+    padding: 14px;
+}
+.btn-adidos:hover { background: var(--rn-ink) !important; }
+.forgot-link { color: var(--rn-cobalt); font-weight: 600; }
+
+/* ---------- GIỚI THIỆU / KHUYẾN MÃI ---------- */
+.about-hero h1, .promo-hero h1, .about-cta h2, .about-text h2 {
+    font-family: var(--rn-display);
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: .95;
+}
+.about-hero h1, .promo-hero h1 { font-size: clamp(44px, 6vw, 84px); }
+.btn-about { background: var(--rn-flame); color: #fff; border-radius: 999px; font-weight: 700; }
+.btn-about:hover { background: var(--rn-ink); }
+.promo-badge { background: var(--rn-flame); color: #fff; border-radius: 4px; font-weight: 700; }
+
+/* ---------- MOBILE ---------- */
+@media (max-width: 720px) {
+    .hero-slider .hero-rn,
+    .hero-slider .uniqlo-video.rn-banner { min-height: 440px; padding-top: 40px; padding-bottom: 40px; }
+    .hero-slider .hero-rn::before { width: 60%; right: -20%; }
+    .product-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}

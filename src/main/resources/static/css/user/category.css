@@ -1,0 +1,387 @@
+
+.category-container {
+    max-width: 1500px; /* Mở rộng container để chứa card to hơn */
+    margin: 0 auto;
+    padding: 15px 20px;
+}
+
+.category-title {
+    font-size: 36px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    margin-bottom: 50px;
+    color: #000;
+    border-left: 10px solid #000;
+    padding-left: 20px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+
+.empty-msg {
+    text-align: center;
+    color: #888;
+    margin-top: 50px;
+    font-size: 16px;
+}
+
+
+.category-layout {
+    display: flex;
+    gap: 50px;
+    align-items: flex-start; /* Bắt buộc để Sticky hoạt động */
+}
+
+
+.filter-group {
+    margin-bottom: 35px;
+}
+
+.filter-group label {
+    display: block;
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #000;
+}
+
+.price-range {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.price-range input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e5e5e5;
+    font-family: inherit;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.price-range input:focus {
+    border-color: #000;
+    background: #f9f9f9;
+}
+
+
+
+
+.btn-filter {
+    width: 100%;
+    padding: 18px;
+    background: #000;
+    color: #fff;
+    border: none;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-filter:hover {
+    background: #333;
+    letter-spacing: 4px;
+}
+
+.btn-clear {
+    display: block;
+    text-align: center;
+    margin-top: 20px;
+    color: #999;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.2s;
+}
+
+.btn-clear:hover {
+    color: #000;
+}
+
+
+
+/* PRODUCT CONTENT (BÊN PHẢI) */
+.main-content {
+    flex-grow: 1;
+}
+
+.product-grid {
+    display: grid;
+    /* Tăng min-width từ 250px lên 350px để card to ra */
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 40px;
+}
+
+/* Điều chỉnh lại ảnh trong product_card để cân xứng với size mới */
+.product-card-premium .img-wrapper img {
+    height: 450px; /* Tăng chiều cao ảnh tương ứng */
+}
+
+
+
+/* =========================================
+   BREADCRUMB (THANH ĐIỀU HƯỚNG)
+   ========================================= */
+.breadcrumb {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #888;
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.breadcrumb a {
+    color: #888;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.breadcrumb a:hover {
+    color: #000;
+}
+
+.breadcrumb .separator {
+    color: #ccc;
+    font-weight: 400;
+}
+
+.breadcrumb .current {
+    color: #000;
+    border-bottom: 1px solid #000; /* Gạch chân nhẹ để nhấn mạnh trang hiện tại */
+    padding-bottom: 2px;
+}
+.main-content .pagination-wrap {
+    margin-top: 45px;
+}
+
+.main-content .page-number,
+.main-content .page-btn {
+    border-radius: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+/* ===== FILTER LIGHT CLEAN ===== */
+
+.sidebar-filter {
+    width: 300px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 110px;
+
+    background: #fafafa;
+    padding: 24px;
+    border-radius: 16px;
+    border: 1px solid #eee;
+
+    box-shadow: none;
+}
+
+/* Title */
+.sidebar-filter h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-transform: none;
+    color: #111;
+}
+
+/* Group */
+.filter-group {
+    margin-bottom: 20px;
+}
+
+/* Label */
+.filter-group label {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    display: block;
+    color: #444;
+}
+
+/* Price input */
+.price-range {
+    display: flex;
+    gap: 10px;
+}
+
+.price-range input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.price-range input:focus {
+    border-color: #111;
+    background: #fff;
+}
+
+/* Select */
+.sidebar-filter select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+
+    font-size: 14px;
+    background: #fff;
+    outline: none;
+    cursor: pointer;
+
+    appearance: none;
+}
+
+/* Button apply */
+.btn-filter {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+
+    background: #111;
+    color: #fff;
+    border: none;
+
+    font-weight: 600;
+    cursor: pointer;
+
+    transition: all 0.2s ease;
+}
+
+.btn-filter:hover {
+    background: #333;
+}
+
+/* Clear */
+.btn-clear {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+
+    font-size: 13px;
+    color: #777;
+    text-decoration: none;
+}
+
+.btn-clear:hover {
+    color: #000;
+}
+
+
+
+
+
+.filter-dropdown {
+    border-bottom: 1px solid #e5e5e5;
+    padding: 0;
+}
+
+.filter-toggle {
+    width: 100%;
+    padding: 16px 0;
+    border: none;
+    background: transparent;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #111;
+
+    cursor: pointer;
+}
+
+
+.filter-content {
+    display: none;
+    padding: 0 0 16px;
+}
+
+.filter-dropdown.open .filter-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.filter-dropdown.open .filter-arrow {
+    transform: rotate(180deg);
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    font-size: 14px;
+    color: #111;
+    cursor: pointer;
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: #000;
+    cursor: pointer;
+}
+
+.filter-arrow {
+    width: 18px;
+    height: 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transition: transform 0.28s ease;
+}
+
+.filter-arrow svg {
+    width: 100%;
+    height: 100%;
+}
+
+.filter-dropdown.open .filter-arrow {
+    transform: rotate(180deg);
+}
+
+
+/* SEARCH RESULT TITLE */
+.search-result-title {
+    margin-bottom: 32px;
+}
+
+.search-result-title h2 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #111;
+}
+
+.search-result-title p {
+    margin-top: 8px;
+    color: #777;
+    font-size: 14px;
+}
+

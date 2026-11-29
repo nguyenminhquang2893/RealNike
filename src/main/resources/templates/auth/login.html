@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Đăng nhập</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/user/auth.css}">
+    <link rel="stylesheet" th:href="@{/css/user/realnike.css}">
+    <link rel="stylesheet" th:href="@{/css/user/auth-home-link.css}">
+    <style>
+      body.rn-embedded-login { background: #fff !important; overflow: auto; }
+      body.rn-embedded-login .auth-page { display: block !important; min-height: 0 !important; height: auto !important; }
+      body.rn-embedded-login .auth-visual { display: none !important; }
+      body.rn-embedded-login .auth-panel { width: 100% !important; min-height: 0 !important; height: auto !important; padding: 20px 26px 30px !important; display: block !important; }
+      body.rn-embedded-login .auth-card { max-width: 460px !important; margin: 0 auto !important; box-shadow: none !important; padding: 0 !important; }
+    </style>
+    <script>
+      if (new URLSearchParams(location.search).get('modal') === '1' && window.parent !== window) {
+        document.documentElement.classList.add('rn-embedded-login');
+        document.addEventListener('DOMContentLoaded', function () {
+          document.body.classList.add('rn-embedded-login');
+          document.querySelectorAll('a[href]').forEach(function (a) { a.setAttribute('target', '_top'); });
+        });
+      }
+    </script>
+</head>
+<body>
+
+
+
+<div class="auth-page">
+
+    <section class="auth-visual">
+        <div class="auth-visual-content">
+            <h1>Hè này không đứng yên</h1>
+            <p>Đăng nhập để săn sale và theo dõi đơn hàng.</p>
+        </div>
+    </section>
+
+    <section class="auth-panel">
+        <div class="auth-card">
+            <a class="rn-login-home" th:href="@{/}" href="/" aria-label="RealNike - về trang chủ">
+                <span class="rn-login-logo">REALNIKE<span class="rn-login-logo-dot">.</span></span>
+                <span class="rn-login-home-caption"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Về trang chủ</span>
+            </a>
+            <div class="text-center mb-4">
+                <h2 class="brand-adidos text-dark">ĐĂNG NHẬP</h2>
+                <p class="text-muted small">Chào mừng trở lại với RealNike</p>
+            </div>
+
+            <div th:if="${param.error}" class="alert alert-danger text-center small py-2" role="alert">
+                <span th:if="${param.error[0] == 'not_found'}">Tài khoản này không tồn tại.</span>
+                <span th:if="${param.error[0] == 'wrong_password'}">Mật khẩu không chính xác.</span>
+                <span th:if="${param.error[0] == 'locked'}">Tài khoản đã bị khóa.</span>
+                <span th:if="${param.error[0] == 'system'}">Hệ thống đăng nhập đang gặp lỗi. Vui lòng thử lại.</span>
+                <span th:if="${param.error[0] == 'invalid_email'}">Email không đúng định dạng.</span>
+                <span th:if="${param.error[0] == 'empty_password'}">Vui lòng nhập mật khẩu.</span>
+                <span th:if="${param.error[0] == 'social'}">Tài khoản này sử dụng đăng nhập mạng xã hội.</span>
+                <span th:unless="${param.error[0] == 'not_found' or param.error[0] == 'wrong_password' or param.error[0] == 'locked' or param.error[0] == 'system' or param.error[0] == 'invalid_email' or param.error[0] == 'empty_password' or param.error[0] == 'social'}">Không thể đăng nhập. Vui lòng kiểm tra email và mật khẩu.</span>
+            </div>
+
+            <form th:action="@{/login}" method="post" class="needs-validation">
+                <div class="form-floating mb-3">
+                    <input type="email" name="username" class="form-control" id="emailInput"
+                           placeholder="name@example.com" th:value="${lastEmail}" required>
+                    <label for="emailInput">Email</label>
+                </div>
+
+                <div class="form-floating mb-4">
+                    <input type="password" name="password" class="form-control" id="passInput"
+                           placeholder="Password" required>
+                    <label for="passInput">Mật khẩu</label>
+                </div>
+
+                <button type="submit" class="btn btn-adidos w-100 mb-3">Đăng nhập</button>
+            </form>
+
+            <div class="text-end mb-3">
+                <a th:href="@{/forgot-password}" class="forgot-link">Quên mật khẩu?</a>
+            </div>
+
+            <div class="divider"><span>HOẶC</span></div>
+
+            <div class="social-login">
+                <a th:href="@{/oauth2/authorization/facebook}" class="btn btn-social btn-facebook w-100 mb-2">
+                    <span class="fb-icon-wrapper">
+                        <i class="fab fa-facebook-f"></i>
+                    </span>
+                    Tiếp tục với Facebook
+                </a>
+
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-social btn-google-dark w-100">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
+                         alt="Google" class="gg-icon">
+                    Tiếp tục với Google
+                </a>
+            </div>
+
+            <div class="text-center mt-4 small">
+                Chưa có tài khoản?
+                <a th:href="@{/register}" class="text-dark fw-bold">Tạo ngay</a>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<script th:src="@{/js/user/auth.js}"></script>
+</body>
+</html>

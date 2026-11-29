@@ -1,0 +1,17 @@
+/* RealNike home carousel - loaded AFTER index.css and BEFORE realnike.css;
+   scoped and specific selectors override old vertical scroll-snap hero layout. */
+.hero-slider.rn-carousel { position:relative; height:clamp(380px, 52vw, 620px) !important; min-height:0 !important; overflow:hidden !important; scroll-snap-type:none !important; scroll-behavior:auto !important; isolation:isolate; }
+.hero-slider.rn-carousel > .rn-slide { position:absolute !important; inset:0; width:100%; height:100% !important; min-height:0 !important; margin:0; scroll-snap-align:none !important; opacity:0; visibility:hidden; pointer-events:none; transition:opacity .65s ease,visibility .65s ease !important; }
+.hero-slider.rn-carousel > .rn-slide.is-active { opacity:1; visibility:visible; pointer-events:auto; z-index:1; }
+.hero-slider.rn-carousel > .rn-slide.hero-rn { padding:48px clamp(24px,7vw,100px) !important; }
+.hero-slider.rn-carousel > .rn-slide.rn-banner { padding:48px clamp(24px,7vw,100px) !important; }
+.hero-slider.rn-carousel .rn-carousel-arrow { position:absolute; z-index:5; top:50%; transform:translateY(-50%); width:42px; height:42px; border:1px solid rgba(255,255,255,.4); border-radius:50%; background:rgba(17,17,17,.42); color:white; font-size:27px; display:flex; justify-content:center; align-items:center; cursor:pointer; transition:background .2s; }
+.hero-slider.rn-carousel .rn-carousel-arrow:hover { background:#ff4d2d; }
+.hero-slider.rn-carousel .rn-carousel-prev { left:12px; }
+.hero-slider.rn-carousel .rn-carousel-next { right:12px; }
+.hero-slider.rn-carousel .rn-carousel-dots { position:absolute; z-index:6; bottom:20px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:10px; }
+.hero-slider.rn-carousel .rn-carousel-dot { width:10px; height:10px; border:0; border-radius:999px; background:rgba(255,255,255,.55); box-shadow:0 1px 5px rgba(0,0,0,.3); padding:0; cursor:pointer; transition:width .2s,background .2s; }
+.hero-slider.rn-carousel .rn-carousel-dot.is-active { width:28px; background:#ff4d2d; }
+.hero-slider.rn-carousel .rn-carousel-arrow:focus-visible,.hero-slider.rn-carousel .rn-carousel-dot:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+@media(max-width:600px) { .hero-slider.rn-carousel { height:430px !important; } .hero-slider.rn-carousel > .rn-slide { padding:40px 42px !important; } .hero-slider.rn-carousel .hero-rn h1 { font-size:clamp(44px,12vw,68px); } .hero-slider.rn-carousel .rn-carousel-arrow { width:30px; height:30px; font-size:22px; } .hero-slider.rn-carousel .rn-carousel-prev { left:5px; } .hero-slider.rn-carousel .rn-carousel-next { right:5px; } }
+@media(prefers-reduced-motion:reduce) { .hero-slider.rn-carousel > .rn-slide { transition:none !important; } }

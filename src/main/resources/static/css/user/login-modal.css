@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+
+/* RealNike login popup - no iframe */
+.rn-login-modal{position:fixed!important;inset:0!important;z-index:99999!important;display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;font-family:'Be Vietnam Pro',Arial,sans-serif}
+.rn-login-modal.rn-visible{display:flex!important}
+.rn-login-backdrop{position:absolute;inset:0;background:rgba(25,25,25,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rn-login-dialog{position:relative;z-index:1;box-sizing:border-box;width:min(100%,500px);max-height:calc(100dvh - 36px);overflow-y:auto;background:#fff5f2;border-radius:17px;padding:30px 38px 34px;box-shadow:0 24px 75px rgba(0,0,0,.27);color:#202020;text-align:left;scrollbar-width:thin}
+.rn-login-close{position:absolute;right:12px;top:10px;width:32px;height:32px;border:0;background:transparent;color:#555;font-size:27px;line-height:1;cursor:pointer;z-index:2}
+.rn-login-close:hover{color:#ff4927}
+.rn-login-brand-row{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e9dfdc;padding-bottom:17px;margin:0 0 25px;gap:12px}
+.rn-login-brand{color:#171717!important;font-family:'Be Vietnam Pro',Arial,sans-serif!important;font-weight:800;font-size:27px;letter-spacing:-1.4px;line-height:1.2;text-decoration:none!important}
+.rn-login-brand span{color:#ff4d2d}
+.rn-login-home-hint{font-size:11px;color:#777;margin-right:16px}
+/* Actual heading ID in the header template */
+#rn-login-modal #rn-login-title{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif!important;font-style:italic!important;font-size:43px!important;font-weight:900!important;letter-spacing:0!important;color:#080808;text-align:center;margin:0 0 5px;line-height:1.25;text-transform:uppercase;text-shadow:none!important}
+.rn-login-subtitle{text-align:center;color:#686868;font-size:15px;margin:0 0 28px}
+.rn-login-form{margin:0}
+.rn-login-form label{display:block;font-size:15px;font-weight:400;color:#252525;margin:0 0 1px;padding:0 13px}
+.rn-login-form>input,.rn-login-form .rn-password-field input{display:block;box-sizing:border-box;width:100%;height:45px;padding:8px 13px;border:0!important;border-bottom:1px solid #dedede!important;border-radius:0!important;background:transparent!important;color:#222;font-family:'Be Vietnam Pro',Arial,sans-serif;font-size:15px;box-shadow:none!important;outline:0!important}
+.rn-login-form>input:focus,.rn-login-form .rn-password-field input:focus{border-bottom:2px solid #ff4d2d!important}
+.rn-login-form>input{margin-bottom:22px}
+.rn-password-field{position:relative;margin-bottom:23px}
+.rn-password-field input{padding-right:65px!important}
+.rn-password-toggle{position:absolute;right:0;top:50%;transform:translateY(-50%);background:transparent;border:0;padding:8px 10px;color:#666;font-size:12px;cursor:pointer}
+#rn-login-modal .rn-login-submit{display:block;width:100%;height:53px;background:#ff4927;border:0;border-radius:27px;color:#fff;font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif!important;font-style:italic!important;font-weight:900!important;font-size:23px!important;letter-spacing:0!important;text-shadow:none!important;cursor:pointer}
+.rn-login-submit:hover{background:#e94021}
+.rn-login-forgot{text-align:right;margin:17px 0 0}
+.rn-login-forgot a{font-size:14px;font-weight:700;color:#263df0;text-decoration:none}
+.rn-login-separator{display:flex;align-items:center;margin:29px 0 25px;color:#555;font-size:12px}
+.rn-login-separator:before,.rn-login-separator:after{content:'';flex:1;height:1px;background:#e0dada}
+.rn-login-separator span{padding:1px 15px;background:#fff}
+.rn-login-social{display:grid;grid-template-columns:1fr;gap:14px}
+.rn-login-social a{position:relative;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:51px;border-radius:13px;background:#667da6;color:#fff!important;font-size:14px;font-weight:700;text-decoration:none!important;padding:0 40px}
+.rn-login-social a:hover{background:#586f98}
+.rn-social-icon{position:absolute;left:22px;display:inline-flex;align-items:center;justify-content:center;width:29px;height:29px;font-weight:900;font-size:24px}
+.rn-fb-icon{background:#1877f2;border-radius:50%;color:#fff;font-family:Arial,sans-serif;padding-top:5px;box-sizing:border-box}
+.rn-google-icon{color:#4285f4;font-family:Arial,sans-serif;font-size:24px;text-shadow:-1px -1px #ea4335,1px 1px #34a853}
+.rn-login-register{text-align:center;font-size:15px;margin:24px 0 0;color:#222}
+.rn-login-register a{color:#222;font-weight:800;text-decoration:none}
+.rn-login-register a:hover{text-decoration:underline}
+body.rn-modal-locked{overflow:hidden}
+@media(max-width:480px){.rn-login-modal{padding:9px}.rn-login-dialog{padding:25px 23px;max-height:calc(100dvh - 18px)}.rn-login-brand{font-size:23px}.rn-login-home-hint{display:none}#rn-login-modal #rn-login-title{font-size:37px!important}}

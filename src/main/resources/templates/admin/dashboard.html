@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layouts/admin :: layout}">
+
+<head>
+    <title>Dashboard Admin</title>
+
+    <th:block th:fragment="page_admin_css">
+        <link rel="stylesheet" th:href="@{/css/admin/dashboard.css}">
+    </th:block>
+</head>
+
+<body>
+<th:block th:fragment="content">
+    <div class="dashboard-page">
+
+        <div class="rn-dashboard-hero">
+            <div><span class="rn-eyebrow">REALNIKE / ADMIN CENTER</span>
+                <h1>Tổng quan cửa hàng<span class="rn-hero-dot">.</span></h1>
+                <p>Theo dõi hoạt động kinh doanh và hiệu suất sản phẩm trong một nơi.</p>
+            </div>
+            <a class="rn-store-link" th:href="@{/}"><i class="fas fa-arrow-up-right-from-square"></i> Xem cửa hàng</a>
+        </div>
+
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="rn-stat-head"><span>Tổng doanh thu</span><i class="fas fa-wallet"></i></div>
+                <strong th:text="${#numbers.formatDecimal(stats.totalRevenue, 0, 'COMMA', 0, 'POINT')} + 'đ'"></strong>
+            </div>
+
+            <div class="stat-card">
+                <div class="rn-stat-head"><span>Tổng đơn hàng</span><i class="fas fa-bag-shopping"></i></div>
+                <strong th:text="${stats.totalOrders}"></strong>
+            </div>
+
+            <div class="stat-card">
+                <div class="rn-stat-head"><span>Khách hàng</span><i class="fas fa-users"></i></div>
+                <strong th:text="${stats.totalUsers}"></strong>
+            </div>
+
+            <div class="stat-card">
+                <div class="rn-stat-head"><span>Tổng sản phẩm</span><i class="fas fa-shirt"></i></div>
+                <strong th:text="${stats.totalProducts}"></strong>
+            </div>
+        </div>
+
+        <div class="rn-section-heading"><div><span class="rn-eyebrow">PHÂN TÍCH HIỆU SUẤT</span><h2>Báo cáo kinh doanh</h2></div><span class="rn-section-note">Dữ liệu theo khoảng thời gian</span></div>
+
+        <form method="get"
+              th:action="@{/admin/dashboard}"
+              class="dashboard-filter">
+
+            <div class="filter-group">
+                <label>Từ ngày</label>
+                <input type="date"
+                       name="startDate"
+                       th:value="${startDate}">
+            </div>
+
+            <div class="filter-group">
+                <label>Đến ngày</label>
+                <input type="date"
+                       name="endDate"
+                       th:value="${endDate}">
+            </div>
+
+            <button type="submit"><i class="fas fa-filter"></i> Áp dụng</button>
+
+            <a th:href="@{/admin/dashboard}"><i class="fas fa-rotate-right"></i> Đặt lại
+            </a>
+        </form>
+
+        <div class="dashboard-grid">
+
+            <!-- LEFT -->
+            <div class="dashboard-section chart-section">
+                <div class="rn-panel-head"><div><span class="rn-eyebrow">DOANH THU</span><h3>Biểu đồ doanh thu</h3></div><span class="rn-panel-meta">12 tháng</span></div>
+
+                <div class="chart-wrapper">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div class="dashboard-side">
+
+                <!-- BEST -->
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h3><i class="fas fa-arrow-trend-up rn-positive"></i> Sản phẩm bán chạy</h3>
+
+                    </div>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Đã bán</th>
+                            <th>Tồn</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="p, stat : ${bestProducts}"
+                            th:if="${stat.index < 4}">
+                            <td th:text="${p.productName}"></td>
+                            <td th:text="${p.soldQuantity}"></td>
+                            <td th:text="${p.stockQuantity}"></td>
+                        </tr>
+                        <tr th:if="${bestProducts == null or #lists.isEmpty(bestProducts)}"><td colspan="3" class="rn-empty">Chưa có dữ liệu bán hàng</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <h3><i class="fas fa-arrow-trend-down rn-negative"></i> Sản phẩm bán chậm</h3>
+                    </div>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Đã bán</th>
+                            <th>Tồn</th>
+                        </tr>
+                        </thead>
+
+                        <tbody>
+                        <tr th:each="p, stat : ${slowProducts}"
+                            th:if="${stat.index < 4}">
+                            <td th:text="${p.productName}"></td>
+                            <td th:text="${p.soldQuantity}"></td>
+                            <td th:text="${p.stockQuantity}"></td>
+                        </tr>
+                        <tr th:if="${slowProducts == null or #lists.isEmpty(slowProducts)}"><td colspan="3" class="rn-empty">Chưa có dữ liệu bán hàng</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+
+
+</th:block>
+
+<th:block th:fragment="page_js">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        const revenueData = /*[[${revenueChart}]]*/ [];
+
+        const labels = [
+            "T1", "T2", "T3", "T4",
+            "T5", "T6", "T7", "T8",
+            "T9", "T10", "T11", "T12"
+        ];
+
+        const values = Array(12).fill(0);
+
+        (revenueData || []).forEach(item => {
+            const month = Number(item[0]);
+            const revenue = Math.max(Number(item[1]), 0);
+
+            if (month >= 1 && month <= 12) {
+                values[month - 1] = revenue;
+            }
+        });
+
+        const maxValue = Math.max(...values);
+        const suggestedMax = maxValue === 0 ? 1000000 : maxValue * 1.2;
+
+        new Chart(document.getElementById('revenueChart'), {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Doanh thu theo tháng',
+                    data: values,
+                    tension: 0.35,
+                    borderColor: '#111111',
+                    backgroundColor: 'rgba(17,17,17,.06)',
+                    pointBackgroundColor: '#111111',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    borderWidth: 2,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        min: 0,
+                        suggestedMax: suggestedMax,
+                        ticks: {
+                            callback: function(value) {
+                                return new Intl.NumberFormat('vi-VN').format(value) + 'đ';
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Doanh thu: ' +
+                                    new Intl.NumberFormat('vi-VN').format(context.raw) + 'đ';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

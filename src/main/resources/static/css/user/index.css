@@ -1,0 +1,657 @@
+/* ===============================
+   INDEX PAGE - ADIDOS HOME
+================================ */
+/* SECTION */
+.home-section {
+    max-width: 1320px;
+    margin: 76px auto;
+    padding: 0 24px;
+}
+
+.home-section h2 {
+    margin: 0 0 28px;
+    font-size: 30px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    text-transform: uppercase;
+    color: #111;
+}
+
+.home-section h2 span {
+    color: #d0021b;
+}
+
+/* SECTION HEADING */
+.section-heading-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+.section-subtitle {
+    margin-top: 8px;
+    font-size: 15px;
+    color: #777;
+}
+
+.product-count {
+    padding: 9px 16px;
+    border: 1px solid #111;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/*.regular-price,*/
+.discount-price {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+
+/* VIEW ALL */
+.btn-view-all {
+    display: table;
+    margin: 38px auto 0;
+    padding: 13px 44px;
+    border: 1px solid #111;
+    background: #fff;
+    color: #111;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    transition: 0.25s ease;
+}
+
+.btn-view-all:hover {
+    background: #111;
+    color: #fff;
+}
+
+/* PAGINATION */
+.pagination-wrap {
+    margin-top: 42px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.page-number,
+.page-btn {
+    min-width: 42px;
+    height: 42px;
+    padding: 0 14px;
+    border: 1px solid #111;
+    background: #fff;
+    color: #111;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.25s ease;
+}
+
+.page-number:hover,
+.page-btn:hover,
+.page-number.active {
+    background: #111;
+    color: #fff;
+}
+
+.page-btn.disabled {
+    pointer-events: none;
+    opacity: 0.35;
+}
+
+/* EMPTY */
+.empty-products {
+    padding: 52px 24px;
+    background: #f5f5f5;
+    text-align: center;
+    color: #777;
+    font-weight: 500;
+}
+
+
+@media (max-width: 768px) {
+    .hero-light {
+        height: 52vh;
+        min-height: 360px;
+    }
+
+    .section-heading-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .home-section h2 {
+        font-size: 24px;
+    }
+}
+
+
+
+
+/* PREMIUM SECTION HEADING */
+.section-heading-premium {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    gap: 20px;
+}
+
+/* TAG nhỏ phía trên */
+.section-tag {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #d0021b;
+    margin-bottom: 6px;
+}
+
+/* variant nhẹ hơn */
+.section-tag.subtle {
+    color: #999;
+}
+
+/* title chính */
+.section-heading-premium h2 {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    margin: 0;
+    color: #111;
+}
+
+/* link xem tất cả */
+.link-view-all {
+    font-size: 14px;
+    font-weight: 500;
+    color: #111;
+    text-decoration: none;
+    position: relative;
+}
+
+.link-view-all::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 0;
+    height: 1px;
+    background: #111;
+    transition: 0.25s;
+}
+
+.link-view-all:hover::after {
+    width: 100%;
+}
+
+/* HERO ADIDAS STYLE */
+.hero-adidas {
+
+    height: 100vh;
+
+
+
+    width: 100%;
+    background:
+        linear-gradient(
+            to right,
+            rgba(0, 0, 0, 0.58),
+            rgba(0, 0, 0, 0.18),
+            rgba(0, 0, 0, 0.05)
+        ),
+        url("https://im.uniqlo.com/global-cms/spa/resd580307e3012d527bcc089453fec3fc2fr.jpg")
+        center / cover no-repeat;
+
+    display: flex;
+    align-items: center;
+    padding: 0 8%;
+}
+
+.hero-adidas-content {
+    max-width: 560px;
+    color: #fff;
+}
+
+.hero-label {
+    display: inline-block;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+.hero-adidas-content h1 {
+    margin: 0;
+    font-size: 58px;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: -1.5px;
+    text-transform: uppercase;
+}
+
+.hero-adidas-content p {
+    margin: 22px 0 30px;
+    max-width: 470px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: #f1f1f1;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 150px;
+    padding: 15px 24px;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: 0.25s ease;
+}
+
+.hero-btn.primary {
+    background: #fff;
+    color: #000;
+    border: 1px solid #fff;
+}
+
+.hero-btn.primary:hover {
+    background: #000;
+    color: #fff;
+    border-color: #000;
+}
+
+.hero-btn.secondary {
+    background: transparent;
+    color: #fff;
+    border: 1px solid #fff;
+}
+
+.hero-btn.secondary:hover {
+    background: #fff;
+    color: #000;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .hero-adidas {
+        min-height: 560px;
+        padding: 0 24px;
+        background-position: center;
+    }
+
+    .hero-adidas-content h1 {
+        font-size: 38px;
+    }
+
+    .hero-adidas-content p {
+        font-size: 15px;
+    }
+}
+
+
+/* VIDEO SECTION */
+.uniqlo-video {
+    position: relative;
+
+    width: 100%;
+
+    /* QUAN TRỌNG */
+    height: 100vh;        /* full màn */
+    min-height: 100vh;
+
+    overflow: hidden;
+}
+
+/* VIDEO BACKGROUND */
+.uniqlo-video-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover; /* QUAN TRỌNG */
+
+    transform: translate(-50%, -50%);
+}
+/* OVERLAY NHẸ */
+.uniqlo-video-overlay {
+    background: linear-gradient(
+        to right,
+        rgba(0,0,0,0.5),
+        rgba(0,0,0,0.2),
+        rgba(0,0,0,0)
+    );
+}
+
+/* CONTENT */
+.uniqlo-video-content {
+    position: relative;
+    z-index: 3;
+
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    padding-left: 8%;
+    max-width: 600px;
+
+    color: #fff;
+}
+
+/* TAG */
+.uniqlo-tag {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* TITLE */
+.uniqlo-video-content h2 {
+    margin: 0;
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+
+    color: #fff;
+}
+
+/* DESC */
+.uniqlo-video-content p {
+    margin: 16px 0 24px;
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+
+    color: rgba(255, 255, 255, 0.85);
+}
+
+/* BUTTON */
+.uniqlo-btn {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 500;
+    color: #111;
+    text-decoration: none;
+    position: relative;
+}
+
+.uniqlo-btn::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -3px;
+    width: 0;
+    height: 1px;
+    background: #111;
+    transition: 0.25s;
+}
+
+.uniqlo-btn:hover::after {
+    width: 100%;
+}
+
+/* SLIDER CONTAINER */
+.hero-slider {
+    height: 100vh;
+    overflow-y: scroll;
+
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+
+/* MỖI SECTION = 1 SLIDE */
+.hero-slider section {
+    height: 100vh;
+    scroll-snap-align: start;
+    transition: opacity 0.8s ease;
+}
+
+/*card-product*/
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px 16px;
+}
+
+.adidas-wishlist {
+    position: absolute;
+    top: 22px;
+    right: 20px;
+    border: none;
+    border: none;
+    background: transparent;
+    color: #000;
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+}
+
+/*==== product-card ====*/
+
+/* PRODUCT GRID */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 28px 16px;
+}
+
+/* CARD */
+.adidas-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid transparent;
+    overflow: hidden;
+    transition: border-color 0.2s ease;
+}
+
+.adidas-card:hover {
+    border-color: #111;
+}
+
+.adidas-card-link {
+    display: block;
+    color: #000;
+    text-decoration: none;
+}
+
+/* IMAGE AREA - FIX CỨNG */
+.adidas-card-image {
+    position: relative;
+    width: 100%;
+    height: 396px;
+    background: #eceff1;
+    overflow: hidden;
+}
+
+.adidas-card-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    /* ưu tiên giữ phần trên ảnh */
+    object-position: top center;
+
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+/* HOVER PHÓNG TO GIỐNG ADIDAS */
+.adidas-card:hover .adidas-card-image img {
+    transform: scale(1.2);
+}
+
+/* HEART - FIX CỨNG */
+.adidas-wishlist {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 3;
+
+    width: 28px;
+    height: 28px;
+
+    border: none;
+    background: transparent;
+    color: #000;
+
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+/* INFO AREA - FIX CỨNG */
+.adidas-card-info {
+    position: relative;
+    height: 150px;
+    padding: 10px 8px 18px;
+    background: #fff;
+}
+
+/* GIÁ SALE */
+.adidas-price-line {
+    height: 20px;
+    margin-bottom: 0px;
+    line-height: 20px;
+}
+
+
+
+.adidas-price-sale {
+    color: #e60012;
+    font-size: 14px;
+    font-weight: 700;
+}
+.adidas-price-sale .currency {
+    font-size: 11px;
+    font-weight: 500;
+    margin-left: -3px;
+    position: relative;
+    top: -2px;
+
+}
+
+.adidas-price-normal {
+    font-size:14px;
+    font-weight:700px;
+    color: #000;
+}
+
+/* GIÁ GỐC + DISCOUNT */
+.adidas-original-line {
+    height: 20px;
+    margin-bottom: 6px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    font-size: 13px;
+    color: #767677;
+    line-height: 20px;
+}
+
+.adidas-discount-percent {
+    color: #e60012;
+}
+
+/* TÊN SẢN PHẨM - FIX VỊ TRÍ */
+.adidas-product-name {
+
+    margin: 0 0 6px;
+
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.35;
+    color: #000;
+
+    text-transform: none;
+    letter-spacing: 0;
+
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+
+
+/* CATEGORY - FIX DƯỚI */
+.adidas-product-category {
+    position: absolute;
+    left: 8px;
+    bottom: 18px;
+
+    margin: 0;
+    font-size: 14px;
+    font-weight: 400;
+    color: #767677;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .adidas-card-image {
+        height: 360px;
+    }
+}
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .adidas-card-image {
+        height: 300px;
+    }
+}
+
+
+.adidas-price-normal .currency,
+.adidas-price-old .currency,
+.adidas-discount-percent .currency {
+    font-size: 10px;
+    font-weight: 500;
+    margin-left: -3px;
+    position: relative;
+    top: -3px;
+}
