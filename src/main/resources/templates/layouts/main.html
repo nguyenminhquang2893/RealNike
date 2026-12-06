@@ -16,7 +16,9 @@
     <link rel="stylesheet" th:href="@{/css/user/main.css}">
 
     <!-- CSS riêng của từng trang -->
+    <meta name="rn-page-css-start" content="">
     <th:block th:insert="~{::page_user_css}"></th:block>
+    <meta name="rn-page-css-end" content="">
 
     <!-- Theme RealNike -->
     <link rel="stylesheet"
@@ -26,9 +28,11 @@
     <link rel="stylesheet"
           th:href="@{/css/user/category-compact.css(v=4)}">
 
-    <!-- Popup đăng nhập không dùng iframe -->
-    <link rel="stylesheet"
-          th:href="@{/css/user/login-modal.css(v=7)}">
+    <link rel="stylesheet" th:href="@{/css/user/store-feedback.css(v=5)}">
+<link rel="stylesheet" th:href="@{/css/user/style-chat.css(v=3)}">
+    <link rel="stylesheet" th:href="@{/css/user/avatar-v7.css}">
+    <link rel="stylesheet" th:href="@{/css/user/mobile-v8.css(v=8)}">
+    <link rel="stylesheet" th:href="@{/css/user/stock-v12.css}">
 </head>
 
 <body>
@@ -37,23 +41,28 @@
 <div th:replace="~{fragments/header :: header}"></div>
 
 <!-- NỘI DUNG CHÍNH -->
-<main class="main-content">
+<main class="main-content" id="rn-page-content">
     <div th:insert="~{::content_user}"></div>
 </main>
 
 <!-- FOOTER -->
 <div th:replace="~{fragments/footer :: footer}"></div>
 
+<div id="rn-store-flash" hidden th:attr="data-success=${success},data-error=${error}"></div>
 <!-- JAVASCRIPT CHUNG -->
-<script th:src="@{/js/user/main.js}"></script>
+<script th:src="@{/js/user/store-feedback.js(v=5)}"></script>
+<script th:src="@{/js/user/guest-cart.js(v=5)}"></script>
+<script th:src="@{/js/user/main.js(v=8)}"></script>
+<script th:src="@{/js/user/index.js(v=8)}"></script>
 
-<!-- JAVASCRIPT POPUP ĐĂNG NHẬP -->
-<script defer
-        th:src="@{/js/user/login-modal.js(v=2)}">
-</script>
+
 
 <!-- JAVASCRIPT RIÊNG CỦA TỪNG TRANG -->
 <th:block th:insert="~{::page_user_js}"></th:block>
 
+<div th:replace="~{fragments/style-chat :: chat}"></div>
+<script defer th:src="@{/js/user/style-chat.js(v=8)}"></script>
+<script th:src="@{/js/user/avatar-v7.js}"></script>
+<script defer th:src="@{/js/user/navigation-v8.js(v=8)}"></script>
 </body>
 </html>

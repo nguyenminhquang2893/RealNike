@@ -20,6 +20,8 @@ public class HomeController {
 
     private final ProductService productService;
     private final PromotionRepository promotionRepository;
+    private final com.realnike.announcement.AnnouncementService announcementService;
+    private final com.realnike.voucher.VoucherRepository voucherRepository;
 
 
 
@@ -31,6 +33,14 @@ public class HomeController {
     ) {
 
         LocalDateTime now = LocalDateTime.now();
+        model.addAttribute("storeNotice", announcementService.activeMessage(now.toLocalDate()));
+        model.addAttribute("homeVouchers", voucherRepository.findByStatus("ACTIVE").stream()
+            .filter(v -> v.getCode()!=null && v.getDiscountValue()!=null && v.getDiscountValue().signum()>0)
+            .filter(v -> v.getStartDate()==null || !now.isBefore(v.getStartDate()))
+            .filter(v -> v.getEndDate()==null || !now.isAfter(v.getEndDate()))
+            .filter(v -> v.getUsageLimit()==null || (v.getUsedCount()==null?0:v.getUsedCount())<v.getUsageLimit())
+            .filter(v -> "PERCENT".equalsIgnoreCase(v.getDiscountType()) || "FIXED".equalsIgnoreCase(v.getDiscountType()))
+            .sorted(java.util.Comparator.comparing(com.realnike.voucher.Voucher::getId)).limit(3).toList());
 
         // =========================
         // 1. Promotion giảm mạnh nhất

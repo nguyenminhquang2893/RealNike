@@ -39,8 +39,12 @@ import java.util.List;
 @Transactional
 public class OrderService {
 
+    @jakarta.persistence.PersistenceContext
+    private jakarta.persistence.EntityManager entityManager;
+    private final com.realnike.voucher.VoucherRepository voucherRepository;
     private final ReviewRepository reviewRepository;
     private final OrderRepository orderRepository;
+    private final com.realnike.order.repository.PayOSDraftRepository draftRepository;
     private final PaymentRepository paymentRepository;
     private final CartItemRepository cartItemRepository;
     private final ProductVariantRepository variantRepository;
@@ -53,7 +57,7 @@ public class OrderService {
     private static final BigDecimal SHIPPING_FEE = BigDecimal.ZERO;
 
     private OrderStatus resolveInitialOrderStatus(String paymentMethod) {
-        return isQrPayment(paymentMethod)
+        return "PAYOS".equalsIgnoreCase(paymentMethod) ? OrderStatus.PENDING : isQrPayment(paymentMethod)
                 ? OrderStatus.PROCESSING
                 : OrderStatus.PENDING;
     }
@@ -68,8 +72,12 @@ public class OrderService {
     }
 
     public Long placeOrder(String email, CheckoutRequest request) {
-        User user = userRepository.findByEmail(email)
+        User user = userRepository.lockByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy user"));
+        if (!"COD".equalsIgnoreCase(normalizePaymentMethod(request.getPaymentMethod())))
+            throw new IllegalArgumentException("Hãy thanh toán QR ngay trên trang checkout.");
+        if (draftRepository.findFirstByUserIdAndStateInOrderByCreatedAtDesc(user.getId(), List.of("CREATING","PENDING","REVIEW")).isPresent())
+            throw new IllegalStateException("Bạn có giao dịch QR chưa kết thúc. Hãy kiểm tra hoặc hủy giao dịch trước.");
 
         List<CartItem> cartItems = cartItemRepository.findByUserId(user.getId());
         if (cartItems.isEmpty()) {
@@ -91,9 +99,13 @@ public class OrderService {
                 .build();
 
         buildItemsAndDecreaseStock(order, cartItems);
-
-
-        order.setDiscountAmount(BigDecimal.ZERO);
+        applyVoucher(order, request.getVoucherCode());
+        if(order.getVoucher()!=null){
+            Voucher v=order.getVoucher();
+            entityManager.refresh(v,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if(v.getUsageLimit()!=null && (v.getUsedCount()==null?0:v.getUsedCount())>=v.getUsageLimit()) throw new IllegalStateException("Voucher đã hết lượt sử dụng");
+            v.setUsedCount((v.getUsedCount()==null?0:v.getUsedCount())+1);
+        }
         order.setShippingFee(SHIPPING_FEE);
 
         order = orderRepository.save(order);
@@ -105,6 +117,7 @@ public class OrderService {
     }
 
     public Long placeGuestOrder(String sessionId, CheckoutRequest request) {
+        if (isQrPayment(request.getPaymentMethod())) throw new IllegalArgumentException("Vui lòng đăng nhập để thanh toán QR");
         List<CartItem> cartItems = cartItemRepository.findBySessionId(sessionId);
         if (cartItems.isEmpty()) {
             throw new RuntimeException("Giỏ hàng đang trống");
@@ -312,6 +325,13 @@ public class OrderService {
     }
 
     public void updateOrderStatus(Long orderId, OrderStatus newStatus) {
+        // Fulfilment is controlled by Admin independently of payment confirmation.
+        // Cancellation still requires the existing payment safety check.
+        if (OrderStatus.CANCELLED.equals(newStatus)) {
+            guardPayOSPending(orderId);
+        } else {
+            orderRepository.lockById(orderId).orElseThrow();
+        }
         Order order = orderRepository.findByIdWithItems(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
@@ -353,6 +373,7 @@ public class OrderService {
 
     @Transactional
     public void cancelOrderByAdmin(Long orderId) {
+        guardPayOSPending(orderId);
         Order order = orderRepository.findByIdWithItems(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
@@ -380,6 +401,7 @@ public class OrderService {
 
     @Transactional
     public void moveToNextStatus(Long orderId) {
+        orderRepository.lockById(orderId).orElseThrow();
         Order order = orderRepository.findByIdWithItems(orderId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
 
@@ -408,14 +430,82 @@ public class OrderService {
         updateOrderStatus(orderId, nextStatus);
     }
 
-    private void buildItemsAndDecreaseStock(Order order, List<CartItem> cartItems) {
+    public record DraftLine(Long cartId, Long variantId, String name, String color, String size, BigDecimal price, int quantity) {}
+    public record DraftSnapshot(String receiver, String phone, String address, BigDecimal total, BigDecimal shipping, BigDecimal discount, Long voucherId, List<DraftLine> lines) {}
+
+    public DraftSnapshot snapshotPayOS(String email, CheckoutRequest request) {
+        User user = userRepository.lockByEmail(email).orElseThrow();
+        List<CartItem> cart = cartItemRepository.findByUserId(user.getId());
+        if (cart.isEmpty()) throw new IllegalArgumentException("Giỏ hàng đang trống");
+        AddressResponse address = resolveAddress(email, request.getAddressId());
+        Order quote = Order.builder().user(user).shippingFee(SHIPPING_FEE).discountAmount(BigDecimal.ZERO).build();
+        buildItems(quote, cart, false);
+        applyVoucher(quote, request.getVoucherCode());
+        List<DraftLine> lines = new java.util.ArrayList<>();
+        for (OrderItem item : quote.getOrderItems()) {
+            CartItem source = cart.stream().filter(c -> c.getProductVariant().getId().equals(item.getProductVariant().getId())).findFirst().orElseThrow();
+            lines.add(new DraftLine(source.getId(), item.getProductVariant().getId(), item.getProductName(), item.getColor(), item.getSize(), item.getPrice(), item.getQuantity()));
+        }
+        return new DraftSnapshot(address.getReceiverName(), address.getPhone(), address.getFullAddress(), quote.getTotalPrice(), quote.getShippingFee(), quote.getDiscountAmount(), quote.getVoucher()==null?null:quote.getVoucher().getId(), lines);
+    }
+
+    // Called only from the verified PayOS draft service, in the same transaction as draft finalization.
+    // Null means payment received but stock/voucher requires manual reconciliation; no stock was modified.
+    public Long completePaidDraft(com.realnike.order.entity.PayOSDraft draft, DraftSnapshot snap) {
+        User user = userRepository.findById(draft.getUserId()).orElse(null);
+        if (user == null) return null;
+        user = userRepository.lockByEmail(user.getEmail()).orElseThrow();
+        java.util.Map<Long,ProductVariant> locked = new java.util.LinkedHashMap<>();
+        for (DraftLine line : snap.lines().stream().sorted(java.util.Comparator.comparing(DraftLine::variantId)).toList()) {
+            ProductVariant v = variantRepository.lockById(line.variantId()).orElse(null);
+            if(v != null) entityManager.refresh(v, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if (v == null || !"ACTIVE".equalsIgnoreCase(v.getProduct().getStatus()) || !"ACTIVE".equalsIgnoreCase(v.getStatus()) || v.getStockQuantity()==null || v.getStockQuantity()<line.quantity()) return null;
+            locked.put(line.variantId(),v);
+        }
+        // Snapshot price is honoured. Do not recalculate a paid transaction at current prices.
+        Voucher voucher = null;
+        if (snap.voucherId()!=null) {
+            voucher = voucherRepository.findById(snap.voucherId()).orElse(null);
+            if(voucher==null) return null;
+            entityManager.refresh(voucher,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if(voucher.getUsageLimit()!=null && (voucher.getUsedCount()==null?0:voucher.getUsedCount())>=voucher.getUsageLimit()) return null;
+            if (orderRepository.existsByUserIdAndVoucherId(user.getId(),snap.voucherId())) return null;
+        }
+        Order order = Order.builder().user(user).receiverName(snap.receiver()).receiverPhone(snap.phone())
+                .shippingAddress(snap.address()).orderStatus(OrderStatus.PROCESSING).orderCode(draft.getCode())
+                .totalPrice(snap.total()).shippingFee(snap.shipping()).discountAmount(snap.discount()).voucher(voucher).build();
+        for(DraftLine line : snap.lines()) {
+            ProductVariant v=locked.get(line.variantId());
+            order.addOrderItem(OrderItem.builder().productVariant(v).productName(line.name()).price(line.price()).quantity(line.quantity()).color(line.color()).size(line.size()).build());
+            v.setStockQuantity(v.getStockQuantity()-line.quantity());
+        }
+        if(voucher!=null) voucher.setUsedCount((voucher.getUsedCount()==null?0:voucher.getUsedCount())+1);
+        order=orderRepository.save(order);
+        Payment payment=Payment.builder().order(order).paymentMethod("PAYOS").amount(draft.getAmount()).status(PaymentStatus.PAID)
+                .transactionCode(String.valueOf(draft.getCode())).checkoutUrl(draft.getCheckoutUrl()).qrCode(draft.getQrCode()).build();
+        paymentRepository.save(payment);
+        order.setPayment(payment);
+        // Remove only purchased quantities, never clear unrelated items added after QR creation.
+        for(DraftLine line:snap.lines()) {
+            CartItem item=cartItemRepository.findById(line.cartId()).orElse(null);
+            if(item!=null && item.getUser()!=null && user.getId().equals(item.getUser().getId()) && line.variantId().equals(item.getProductVariant().getId())) {
+                if(item.getQuantity()<=line.quantity()) cartItemRepository.delete(item);
+                else item.setQuantity(item.getQuantity()-line.quantity());
+            }
+        }
+        return order.getId();
+    }
+
+    private void buildItemsAndDecreaseStock(Order order, List<CartItem> cartItems) { buildItems(order,cartItems,true); }
+    private void buildItems(Order order, List<CartItem> cartItems, boolean decrease) {
         BigDecimal total = BigDecimal.ZERO;
 
-        for (CartItem cartItem : cartItems) {
-            ProductVariant variant = variantRepository.findById(cartItem.getProductVariant().getId())
+        for (CartItem cartItem : cartItems.stream().sorted(java.util.Comparator.comparing(c -> c.getProductVariant().getId())).toList()) {
+            ProductVariant variant = variantRepository.lockById(cartItem.getProductVariant().getId())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy biến thể sản phẩm"));
 
-            if (!"ACTIVE".equalsIgnoreCase(variant.getStatus())) {
+            entityManager.refresh(variant, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+            if (!"ACTIVE".equalsIgnoreCase(variant.getStatus()) || !"ACTIVE".equalsIgnoreCase(variant.getProduct().getStatus())) {
                 throw new RuntimeException("Sản phẩm đã ngừng bán");
             }
 
@@ -432,7 +522,7 @@ public class OrderService {
                     ? variant.getProduct().getCategory().getId()
                     : null;
 
-            BigDecimal finalPrice = promotionService.calculateDiscountedPrice(categoryId, variant.getPrice());
+            BigDecimal finalPrice = promotionService.calculateProductPrice(variant.getProduct(), variant.getPrice());
 
             OrderItem orderItem = OrderItem.builder()
                     .order(order)
@@ -446,8 +536,7 @@ public class OrderService {
 
             order.addOrderItem(orderItem);
 
-            variant.setStockQuantity(variant.getStockQuantity() - qty);
-            variantRepository.save(variant);
+            if (decrease) { variant.setStockQuantity(variant.getStockQuantity() - qty); variantRepository.save(variant); }
 
             total = total.add(finalPrice.multiply(BigDecimal.valueOf(qty)));
         }
@@ -501,6 +590,10 @@ public class OrderService {
 
         BigDecimal finalAmount = total.add(ship).subtract(discount);
 
+        if ("PAYOS".equals(paymentMethod)) {
+            if (finalAmount.signum() <= 0) throw new IllegalArgumentException("Đơn hàng 0 đồng không thể thanh toán qua PayOS. Vui lòng chọn phương thức khác hoặc kiểm tra giá sản phẩm.");
+            try { finalAmount.longValueExact(); } catch (ArithmeticException e) { throw new IllegalArgumentException("Số tiền PayOS phải là số nguyên VND"); }
+        }
         Payment payment = Payment.builder()
                 .order(order)
                 .paymentMethod(paymentMethod)
@@ -520,9 +613,10 @@ public class OrderService {
                 continue;
             }
 
-            ProductVariant variant = variantRepository.findById(item.getProductVariant().getId())
+            ProductVariant variant = variantRepository.lockById(item.getProductVariant().getId())
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy biến thể khi hoàn kho"));
 
+            entityManager.refresh(variant, jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
             variant.setStockQuantity(variant.getStockQuantity() + item.getQuantity());
             variantRepository.save(variant);
         }
@@ -637,6 +731,7 @@ public class OrderService {
 
     @Transactional
     public void cancelOrder(Long orderId, String email) {
+        guardPayOSPending(orderId);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy user"));
 
@@ -666,6 +761,13 @@ public class OrderService {
             payment.setStatus(PaymentStatus.FAILED);
             paymentRepository.save(payment);
         }
+    }
+
+    private void guardPayOSPending(Long orderId) {
+        orderRepository.lockById(orderId).orElseThrow();
+        Payment payment = paymentRepository.findByOrderId(orderId).orElse(null);
+        if (payment != null && "PAYOS".equals(payment.getPaymentMethod()) && payment.getStatus() == PaymentStatus.UNPAID)
+            throw new RuntimeException("Đơn PayOS đang chờ đối soát. Hãy hủy trên trang PayOS hoặc chờ xác nhận thanh toán.");
     }
 
     private OrderResponse attachReviewStatus(OrderResponse response) {

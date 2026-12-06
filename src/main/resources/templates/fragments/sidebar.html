@@ -4,6 +4,8 @@
         <a th:href="@{/admin}" class="sidebar-brand">REALNIKE<span class="brand-divider">/</span><small>ADMIN</small></a>
 
         <ul class="sidebar-menu">
+<li><a th:href="@{/admin/announcements}" class="menu-item" th:classappend="${currentUri.startsWith('/admin/announcements')} ? ' active'"><i class="fa-solid fa-bullhorn"></i><span>Thông báo cửa hàng</span></a></li>
+<li><a th:href="@{/admin/reports}" class="menu-item" th:classappend="${currentUri.startsWith('/admin/reports')} ? ' active'"><i class="fa-solid fa-chart-line"></i><span>Thống kê &amp; báo cáo</span></a></li>
 
 
             <li>
@@ -60,7 +62,7 @@
                 <a th:href="@{/admin/vouchers}" class="menu-item"
                    th:classappend="${currentUri.startsWith('/admin/vouchers')} ? ' active'">
                     <i class="fa-solid fa-ticket"></i>
-                    <span>Quản lý phiếu giảm giá </span>
+                    <span>Voucher đơn hàng</span>
                 </a>
             </li>
 
@@ -68,7 +70,7 @@
                 <a th:href="@{/admin/promotions}" class="menu-item"
                    th:classappend="${currentUri.startsWith('/admin/promotions')} ? ' active'">
                     <i class="fa-solid fa-bullhorn"></i>
-                    <span>Quản lý khuyến mại </span>
+                    <span>Khuyến mãi sản phẩm</span>
                 </a>
             </li>
 
@@ -103,10 +105,10 @@
         </ul>
 
         <div class="sidebar-footer">
-            <a th:href="@{/logout}" class="menu-item logout-link">
+            <form th:action="@{/logout}" method="post"><button type="submit" class="menu-item logout-link" style="width:100%;border:0;background:transparent;text-align:left;cursor:pointer">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
                 <span> Đăng xuất </span>
-            </a>
+            </button></form>
         </div>
 
     </aside>

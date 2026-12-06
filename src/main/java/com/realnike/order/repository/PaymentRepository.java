@@ -13,6 +13,10 @@ import java.util.Optional;
 @Repository
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
+    @Query("SELECT p.order.id FROM Payment p WHERE p.paymentMethod = 'PAYOS' AND p.status = :status AND p.transactionCode IS NOT NULL AND p.order.id > :after ORDER BY p.order.id")
+    List<Long> pendingPayOSIds(@Param("status") com.realnike.order.enums.PaymentStatus status,
+                               @Param("after") Long after, org.springframework.data.domain.Pageable pageable);
+
     Optional<Payment> findByOrderId(Long orderId);
 
     Optional<Payment> findByTransactionCode(String transactionCode);

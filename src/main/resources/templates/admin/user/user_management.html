@@ -6,7 +6,7 @@
     <head>
 
         <th:block th:fragment="page_admin_css">
-            <link rel="stylesheet" th:href="@{/css/admin/user.css}">
+            <link rel="stylesheet" th:href="@{/css/admin/user.css(v=10)}">
         </th:block>
 
     </head>
@@ -18,7 +18,8 @@
 
                 <div class="user-header-flex">
                     <div>
-                        <h1 class="page-title"> Quản lý tài khoản </h1>
+                        <h1 class="page-title">Quản lý tài khoản</h1>
+                        <p class="page-subtitle">Quản lý khách hàng, quyền truy cập và trạng thái tài khoản.</p>
                     </div>
 
                     <form th:action="@{/admin/users}" method="get" class="search-form">
@@ -28,7 +29,7 @@
                             <input type="text"
                                    name="keyword"
                                    th:value="${keyword}"
-                                   placeholder="Tìm user..."
+                                   placeholder="Tìm tên hoặc email..." aria-label="Tìm tài khoản"
                                    class="search-input">
                         </div>
 
@@ -46,17 +47,18 @@
                     </form>
                 </div>
 
-                <div class="user-card-glass">
+                <div class="rn-user-summary"><div><small>Kết quả tìm kiếm</small><strong th:text="${totalItems}"></strong></div><div><small>Đang hiển thị</small><strong th:text="${#lists.size(users)}"></strong></div></div>
+                <div th:if="${message}" class="rn-user-alert" th:text="${message}"></div><div th:if="${error}" class="rn-user-alert rn-user-error" th:text="${error}"></div>
+                <div class="user-card-glass"><div class="rn-user-table-scroll">
                     <table class="user-table">
                         <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Full Name</th>
-                            <th>Email</th>
-                            <th>Phone</th>
-                            <th>Role</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>Mã</th>
+                            <th>Thông tin tài khoản</th>
+                            <th>Điện thoại</th>
+                            <th>Vai trò</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -64,19 +66,18 @@
                             <td th:text="${user.id}">1</td>
                             <td>
                                 <div class="user-info">
-                                    <div class="user-avatar" th:text="${#strings.substring(user.fullName,0,1)}">A</div>
-                                    <span th:text="${user.fullName}">Name</span>
+                                    <img class="user-avatar" th:src="@{${user.avatarUrl != null and !user.avatarUrl.isEmpty() ? user.avatarUrl : '/images/default-avatar.svg'}}" th:attr="data-avatar-fallback=@{/images/default-avatar.svg}" alt="">
+                                    <div class="rn-user-identity"><strong th:text="${user.fullName}"></strong><small th:text="${user.email}"></small></div>
                                 </div>
                             </td>
-                            <td th:text="${user.email}">email@example.com</td>
-                            <td th:text="${user.phone}">0123456789</td>
+                            <td th:text="${user.phone == null or user.phone.isBlank() ? '—' : user.phone}">0123456789</td>
                             <td>
-                                <span class="badge badge-role" th:text="${user.role}">ADMIN</span>
+                                <span class="badge badge-role" th:text="${user.role == 'ADMIN' ? 'Quản trị' : 'Khách hàng'}">ADMIN</span>
                             </td>
                             <td>
                                         <span th:classappend="${user.status == 'ACTIVE' ? 'status-active' : 'status-locked'}"
                                               class="status-pill"
-                                              th:text="${user.status}">ACTIVE</span>
+                                              th:text="${user.status == 'ACTIVE' ? 'Hoạt động' : 'Đã khóa'}">ACTIVE</span>
                             </td>
                             <td>
                                 <div class="action-btns">
@@ -108,10 +109,10 @@
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(users)}">
-                            <td colspan="7" class="text-center">Không tìm thấy người dùng nào.</td>
+                            <td colspan="6" class="text-center">Không tìm thấy người dùng nào.</td>
                         </tr>
                         </tbody>
-                    </table>
+                    </table></div>
 
                     <div class="admin-pagination" th:if="${totalPages > 1}">
                         <a th:classappend="${currentPage == 0} ? ' disabled'"
@@ -152,8 +153,8 @@
                         <div class="form-group">
                             <label>Phân quyền (Role)</label>
                             <select name="role" id="editRole">
-                                <option value="USER">USER</option>
-                                <option value="ADMIN">ADMIN</option>
+                                <option value="USER">Khách hàng</option>
+                                <option value="ADMIN">Quản trị viên</option>
                             </select>
                         </div>
                         <div class="modal-footer">
@@ -167,6 +168,7 @@
 
         <th:block th:fragment="page_js">
             <script th:src="@{/js/admin/user/user.js}"></script>
+            <script th:src="@{/js/admin/avatar-fallback-v9.js}"></script>
         </th:block>
 
     </body>

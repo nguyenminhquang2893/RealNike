@@ -23,9 +23,9 @@ public class TryOnAiService {
     private final OkHttpClient client =
             new OkHttpClient.Builder()
                     .connectTimeout(15, TimeUnit.SECONDS)
-                    .readTimeout(300, TimeUnit.SECONDS)
+                    .readTimeout(420, TimeUnit.SECONDS)
                     .writeTimeout(60, TimeUnit.SECONDS)
-                    .callTimeout(360, TimeUnit.SECONDS)
+                    .callTimeout(480, TimeUnit.SECONDS)
                     .build();
 
     public String generateTryOn(
@@ -83,8 +83,9 @@ public class TryOnAiService {
                     System.err.println(
                             "TRY-ON RESPONSE: " + errorBody);
 
-                    throw new RuntimeException(
-                            "AI thử đồ lỗi HTTP " + response.code());
+                    throw new RuntimeException(response.code() == 504
+                            ? "Máy chủ AI phản hồi quá chậm. Vui lòng thử lại sau."
+                            : "AI thử đồ lỗi HTTP " + response.code());
                 }
 
                 if (response.body() == null) {

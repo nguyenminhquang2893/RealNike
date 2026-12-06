@@ -41,7 +41,8 @@
     <div class="category-layout">
 
         <!-- SIDEBAR FILTER -->
-        <aside class="sidebar-filter">
+        <button class="rn-mobile-filter" type="button" aria-expanded="false" aria-controls="rn-catalog-filter">Bộ lọc sản phẩm <span aria-hidden="true">☰</span></button>
+        <aside class="sidebar-filter" id="rn-catalog-filter">
             <form th:action="${isSearchPage == true} ? @{/search} : @{/category/{id}(id=${category.id})}"
                   method="GET">
 
@@ -131,6 +132,9 @@
                     </div>
                 </div>
 
+                <div class="filter-group"><label>Kích thước</label><label class="checkbox-item" th:each="v : ${filterSizes}"><input type="checkbox" name="sizes" th:value="${v}" th:checked="${selectedSizes != null and selectedSizes.contains(v)}"><span th:text="${v}"></span></label></div>
+                <div class="filter-group"><label>Màu sắc</label><label class="checkbox-item" th:each="v : ${filterColors}"><input type="checkbox" name="colors" th:value="${v}" th:checked="${selectedColors != null and selectedColors.contains(v)}"><span th:text="${v}"></span></label></div>
+                <div class="filter-group"><label class="checkbox-item"><input type="checkbox" name="inStock" value="true" th:checked="${inStock}"> Chỉ hiển thị hàng còn tồn</label></div>
                 <!-- SORT -->
                 <div class="filter-group">
                     <label>Sắp xếp</label>
@@ -203,7 +207,7 @@
                             minPrice=${minPrice},
                             maxPrice=${maxPrice},
                             brands=${selectedBrands},
-                            materials=${selectedMaterials},
+                            materials=${selectedMaterials}, sizes=${selectedSizes}, colors=${selectedColors}, inStock=${inStock},
 
                             sort=${selectedSort}
                         )}
@@ -214,7 +218,7 @@
                             minPrice=${minPrice},
                             maxPrice=${maxPrice},
                             brands=${selectedBrands},
-                            materials=${selectedMaterials},
+                            materials=${selectedMaterials}, sizes=${selectedSizes}, colors=${selectedColors}, inStock=${inStock},
 
                             sort=${selectedSort}
                         )}">
@@ -233,7 +237,7 @@
                                 minPrice=${minPrice},
                                 maxPrice=${maxPrice},
                                 brands=${selectedBrands},
-                                materials=${selectedMaterials},
+                                materials=${selectedMaterials}, sizes=${selectedSizes}, colors=${selectedColors}, inStock=${inStock},
 
                                 sort=${selectedSort}
                             )}
@@ -244,7 +248,7 @@
                                 minPrice=${minPrice},
                                 maxPrice=${maxPrice},
                                 brands=${selectedBrands},
-                                materials=${selectedMaterials},
+                                materials=${selectedMaterials}, sizes=${selectedSizes}, colors=${selectedColors}, inStock=${inStock},
 
                                 sort=${selectedSort}
                             )}">
@@ -261,7 +265,7 @@
                             minPrice=${minPrice},
                             maxPrice=${maxPrice},
                             brands=${selectedBrands},
-                            materials=${selectedMaterials},
+                            materials=${selectedMaterials}, sizes=${selectedSizes}, colors=${selectedColors}, inStock=${inStock},
 
                             sort=${selectedSort}
                         )}
@@ -272,7 +276,7 @@
                             minPrice=${minPrice},
                             maxPrice=${maxPrice},
                             brands=${selectedBrands},
-                            materials=${selectedMaterials},
+                            materials=${selectedMaterials}, sizes=${selectedSizes}, colors=${selectedColors}, inStock=${inStock},
 
                             sort=${selectedSort}
                         )}">
@@ -290,7 +294,7 @@
 </div>
 
 <th:block th:fragment="page_user_js">
-    <script th:src="@{/js/user/index.js}"></script>
+    
 </th:block>
 </body>
 </html>

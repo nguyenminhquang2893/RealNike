@@ -541,6 +541,7 @@ public class ProductService {
             BigDecimal maxPrice,
             List<String> brands,
             List<String> materials,
+            List<String> sizes, List<String> colors, boolean inStock,
             String sort,
             int page,
             int size
@@ -553,6 +554,7 @@ public class ProductService {
                 materials
         );
 
+        filteredProducts.removeIf(p -> !matchesVariant(p, sizes, colors, inStock));
         if ("priceAsc".equals(sort)) {
             filteredProducts.sort(
                     Comparator.comparing(ProductResponse::getDiscountedPrice)
@@ -644,6 +646,7 @@ public class ProductService {
             BigDecimal maxPrice,
             List<String> brands,
             List<String> materials,
+            List<String> sizes, List<String> colors, boolean inStock,
             String sort,
             int page,
             int size
@@ -673,6 +676,7 @@ public class ProductService {
                 .filter(p -> maxPrice == null || p.getDiscountedPrice().compareTo(maxPrice) <= 0)
                 .collect(Collectors.toList());
 
+        filteredProducts.removeIf(p -> !matchesVariant(p, sizes, colors, inStock));
         if ("priceAsc".equals(sort)) {
             filteredProducts.sort(
                     Comparator.comparing(ProductResponse::getDiscountedPrice)
@@ -699,4 +703,11 @@ public class ProductService {
 
 
 
+    private boolean matchesVariant(ProductResponse p, List<String> sizes, List<String> colors, boolean inStock) {
+        if ((sizes==null||sizes.isEmpty()) && (colors==null||colors.isEmpty()) && !inStock) return true;
+        return p.getVariants()!=null && p.getVariants().stream().anyMatch(v ->
+            (sizes==null||sizes.isEmpty()||sizes.contains(v.getSizeName())) &&
+            (colors==null||colors.isEmpty()||colors.contains(v.getColorName())) &&
+            (!inStock || (v.getStockQuantity()!=null && v.getStockQuantity()>0)));
+    }
 }

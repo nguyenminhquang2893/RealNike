@@ -17,13 +17,15 @@ public class StyleChatController {
          LoggerFactory.getLogger(StyleChatController.class);
 
  private final GeminiService geminiService;
+ private final com.realnike.ai.service.CatalogAdviceService catalog;
 
- public StyleChatController(GeminiService geminiService) {
+ public StyleChatController(GeminiService geminiService, com.realnike.ai.service.CatalogAdviceService catalog) {
+  this.catalog = catalog;
   this.geminiService = geminiService;
  }
 
  @PostMapping("/api/chat")
- public ResponseEntity<Map<String, String>> chat(
+ public ResponseEntity<Map<String, Object>> chat(
          @RequestBody Map<String, String> body) {
 
   String message = body.getOrDefault("message", "");
@@ -55,11 +57,11 @@ public class StyleChatController {
                     Câu hỏi của khách hàng:
                     """ + message;
 
-   String reply = geminiService.ask(prompt);
-
-   return ResponseEntity.ok(
-           Map.of("reply", reply)
-   );
+   String history = body.getOrDefault("history", "");
+   if(history == null) history = "";
+   if(history.length()>6000) history=history.substring(history.length()-6000);
+   var rows = catalog.search(message);
+   return ResponseEntity.ok(catalog.advice(prompt, message, rows, catalog.cards(rows), history));
 
   } catch (RestClientResponseException e) {
 

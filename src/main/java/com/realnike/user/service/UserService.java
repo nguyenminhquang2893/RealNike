@@ -35,6 +35,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final UserProviderRepository providerRepository;
     private final OrderRepository orderRepository;
+    private final AvatarService avatarService;
 
     @Transactional(readOnly = true)
     public Page<UserResponse> searchUsersPage(String keyword, int page, int size) {
@@ -132,23 +133,7 @@ public class UserService {
         user.setDob(request.getDob());
 
         if (request.getAvatarFile() != null && !request.getAvatarFile().isEmpty()) {
-            try {
-                String fileName = System.currentTimeMillis() + "_" + request.getAvatarFile().getOriginalFilename();
-
-                Path uploadPath = Paths.get("uploads/avatars");
-
-                if (!Files.exists(uploadPath)) {
-                    Files.createDirectories(uploadPath);
-                }
-
-                Path filePath = uploadPath.resolve(fileName);
-                Files.copy(request.getAvatarFile().getInputStream(), filePath, StandardCopyOption.REPLACE_EXISTING);
-
-                user.setAvatarUrl("/uploads/avatars/" + fileName);
-
-            } catch (IOException e) {
-                throw new RuntimeException("Lỗi upload avatar: " + e.getMessage());
-            }
+            user.setAvatarUrl(avatarService.store(request.getAvatarFile()));
         }
 
         if (request.getOldPassword() != null && !request.getOldPassword().isBlank()

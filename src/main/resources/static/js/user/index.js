@@ -1,4 +1,4 @@
-document.addEventListener("DOMContentLoaded", function () {
+function rnInitCards() {
 
     /* ===== ANIMATION CARD ===== */
     const products = document.querySelectorAll(".product-card-premium");
@@ -14,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
             });
         }, { threshold: 0.1 });
 
+        document.addEventListener("rn:before-navigation",()=>observer.disconnect(),{once:true});
         products.forEach(card => {
             card.style.opacity = "0";
             card.style.transform = "translateY(20px)";
@@ -38,10 +39,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-});
+}
 
 /* RealNike home carousel: 5 seconds, controls, keyboard and pause on hover */
-document.addEventListener('DOMContentLoaded', () => {
+function rnInitCarousel() {
     const carousel = document.getElementById('rnHomeCarousel');
     if (!carousel) return;
     const slides = [...carousel.querySelectorAll('.rn-slide')];
@@ -84,7 +85,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'ArrowLeft') { e.preventDefault(); go(current - 1); }
         if (e.key === 'ArrowRight') { e.preventDefault(); go(current + 1); }
     });
-    document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+    const visibility=()=>{if(document.hidden)stop();else start();};
+    document.addEventListener('visibilitychange',visibility);
+    document.addEventListener('rn:before-navigation',()=>{stop();document.removeEventListener('visibilitychange',visibility);videos.forEach(v=>v?.pause());},{once:true});
     show(0);
     start();
-});
+ }
+function rnInitCatalog(){rnInitCards();rnInitCarousel();const button=document.querySelector('.rn-mobile-filter');const panel=document.getElementById('rn-catalog-filter');button?.addEventListener('click',()=>{const open=panel.classList.toggle('rn-filter-open');button.setAttribute('aria-expanded',String(open));});}
+document.addEventListener('DOMContentLoaded',rnInitCatalog);
+document.addEventListener('rn:page-ready',rnInitCatalog);

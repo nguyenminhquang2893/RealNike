@@ -35,4 +35,7 @@ public class Payment {
 
     @Column(name = "checkout_url", columnDefinition = "TEXT")
     private String checkoutUrl;
+
+    @Column(name = "qr_code", columnDefinition = "TEXT")
+    private String qrCode;
 }

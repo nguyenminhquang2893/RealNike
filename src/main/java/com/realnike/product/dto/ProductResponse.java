@@ -26,6 +26,9 @@ public class ProductResponse {
     private String primaryImageUrl;
     private List<ProductVariantResponse> variants;
 
+    public boolean isSoldOut() {
+        return variants == null || variants.stream().noneMatch(v -> v.getStockQuantity()!=null && v.getStockQuantity()>0);
+    }
     private Boolean isNew;
     private String promotionName;
 

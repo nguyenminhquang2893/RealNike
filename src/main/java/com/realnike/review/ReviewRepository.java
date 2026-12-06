@@ -10,6 +10,9 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 
     List<Review> findByProductIdAndParentIsNullOrderByCreatedAtDesc(Long productId);
 
+    @Query("select r.product.id, avg(r.rating), count(r) from Review r where r.parent is null and r.rating between 1 and 5 and r.product.id in :ids group by r.product.id")
+    List<Object[]> summarizeRatings(@Param("ids") java.util.Collection<Long> ids);
+
     boolean existsByOrderItemId(Long orderItemId);
 
     List<Review> findByParentIsNullOrderByCreatedAtDesc();

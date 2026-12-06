@@ -45,6 +45,7 @@ public class VirtualTryOnService {
             throw new IllegalArgumentException("Biến thể không thuộc sản phẩm hiện tại");
         }
 
+        if (!isActive(selectedVariant)) throw new IllegalArgumentException("Biến thể không hoạt động");
         String personImageUrl = fileStorageService.savePersonImage(personImage);
 
         List<ProductVariant> allVariants = productVariantRepository.findAllByProductId(productId);
@@ -56,7 +57,7 @@ public class VirtualTryOnService {
         String selectedSizeName = getSizeName(selectedVariant);
 
         List<ProductVariant> representativeVariants =
-                chooseOneVariantPerColorPreferSelectedSize(allVariants, selectedSizeName);
+                List.of(selectedVariant);
 
         List<TryOnColorResult> colorResults = new ArrayList<>();
 

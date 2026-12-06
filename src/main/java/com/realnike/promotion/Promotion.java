@@ -47,5 +47,12 @@ public class Promotion {
             joinColumns = @JoinColumn(name = "PromotionID"),
             inverseJoinColumns = @JoinColumn(name = "CategoryID")
     )
+    @Builder.Default
     private Set<Category> categories = new HashSet<>();
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "promotion_product", joinColumns = @JoinColumn(name = "PromotionID"))
+    @Column(name = "ProductID")
+    @Builder.Default
+    private Set<Long> productIds = new HashSet<>();
 }

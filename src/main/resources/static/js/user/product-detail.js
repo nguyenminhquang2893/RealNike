@@ -87,7 +87,7 @@ document.addEventListener("DOMContentLoaded", function() {
 
                 if (size.getAttribute('data-color-name') === selectedColor) {
                     size.classList.remove('hidden');
-                    if (!firstVisibleSize) firstVisibleSize = size;
+                    if (!firstVisibleSize || (Number(firstVisibleSize.dataset.stock)<=0 && Number(size.dataset.stock)>0)) firstVisibleSize = size;
                 } else {
                     size.classList.add('hidden');
                 }
@@ -97,11 +97,14 @@ document.addEventListener("DOMContentLoaded", function() {
                 firstVisibleSize.click();
             } else if (stockDisplay) {
                 stockDisplay.innerText = "Hết hàng";
+                selectedVariantId=null; window.selectedVariantId=null; updateStockButton();
             }
         });
     });
 
+    function updateStockButton(){const selected=document.querySelector('.size-btn.active');const add=document.querySelector('.btn-add-to-cart');if(add){const available=selected&&Number(selected.dataset.stock)>0;add.disabled=!available;add.innerText=available?'THÊM VÀO GIỎ HÀNG':'HẾT HÀNG';}}
     sizeBtns.forEach(btn => {
+        btn.classList.toggle('rn-unavailable',Number(btn.dataset.stock)<=0);
         btn.addEventListener('click', function() {
             selectedVariantId = this.dataset.variantId;
             window.selectedVariantId = selectedVariantId;
@@ -145,6 +148,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (stockDisplay) {
                 stockDisplay.innerText = (stock > 0) ? stock : "Hết hàng";
             }
+            updateStockButton();
         });
     });
 
@@ -301,10 +305,11 @@ document.addEventListener("DOMContentLoaded", function() {
             const activeSizeBtn = document.querySelector('.size-btn.active');
 
             if (!activeSizeBtn) {
-                alert('Vui lòng chọn kích cỡ!');
+                RNFeedback.toast('Vui lòng chọn kích cỡ trước khi thêm vào giỏ.', 'warning');
                 return;
             }
 
+            if(Number(activeSizeBtn.dataset.stock)<=0){RNFeedback.toast('Sản phẩm đã hết hàng.','warning');return;}
             const variantId = activeSizeBtn.getAttribute('data-variant-id');
 
             const requestData = {
@@ -316,14 +321,14 @@ document.addEventListener("DOMContentLoaded", function() {
             btnAddToCart.style.opacity = '0.7';
             btnAddToCart.innerText = "Đang xử lý...";
 
-            fetch('/api/cart/add', {
+            (RNGuestCart.isGuest() ? RNGuestCart.add(requestData) : fetch('/api/cart/add', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 credentials: 'same-origin',
                 body: JSON.stringify(requestData)
-            })
+            }))
                 .then(async response => {
                     const data = await response.text();
 
@@ -338,16 +343,15 @@ document.addEventListener("DOMContentLoaded", function() {
                     return data;
                 })
                 .then(data => {
-                    alert(data);
+                    RNFeedback.toast('Đã thêm sản phẩm vào giỏ hàng.', 'success', '/cart');
                     if (window.updateCartBadge) window.updateCartBadge();
                 })
                 .catch(error => {
-                    alert('Lỗi: ' + error.message);
+                    RNFeedback.toast(error.message, 'error');
                 })
                 .finally(() => {
-                    btnAddToCart.disabled = false;
                     btnAddToCart.style.opacity = '1';
-                    btnAddToCart.innerText = "THÊM VÀO GIỎ HÀNG";
+                    updateStockButton();
                 });
         });
     }

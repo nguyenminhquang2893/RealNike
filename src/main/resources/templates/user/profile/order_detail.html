@@ -13,6 +13,7 @@
 <body>
 
 <th:block th:fragment="content_user">
+    <a th:if="${order.paymentMethod == 'PAYOS' and order.paymentStatus != null and order.paymentStatus.name() == 'UNPAID' and order.orderStatus.name() != 'CANCELLED'}" th:href="@{/payment/payos/wait/{id}(id=${order.id})}">Tiếp tục thanh toán VietQR</a>
     <div class="profile-container">
 
         <div th:replace="~{user/profile/sidebar :: sidebar}"></div>
@@ -166,7 +167,7 @@
 </th:block>
 
 <th:block th:fragment="page_user_js">
-    <script th:src="@{/js/user/profile.js}"></script>
+    <script th:src="@{/js/user/profile.js(v=5)}"></script>
 </th:block>
 
 </body>

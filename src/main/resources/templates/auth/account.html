@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/main :: layout_user}">
+<head><title th:fragment="page_title">Tài khoản | RealNike</title>
+<th:block th:fragment="page_user_css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><link rel="stylesheet" th:href="@{/css/user/account-v6.css(v=13)}"><link rel="stylesheet" th:href="@{/css/user/home-notice.css(v=5)}"></th:block></head>
+<body><th:block th:fragment="content_user">
+    <section class="rn-home-notice" aria-label="Thông báo cửa hàng" th:if="${!#strings.isEmpty(storeNotice) or !#lists.isEmpty(homeVouchers)}">
+        <div class="rn-notice-viewport"><div class="rn-notice-line"><span class="rn-notice-tag">REALNIKE / NEWS</span><span th:if="${!#strings.isEmpty(storeNotice)}" th:text="${storeNotice}"></span>
+        <span class="rn-notice-voucher" th:each="v:${homeVouchers}"><span>Mã</span> <strong th:text="${v.code}"></strong> <span th:text="${'Giảm ' + #numbers.formatDecimal(v.discountValue,1,'POINT',0,'COMMA') + (v.discountType.equalsIgnoreCase('PERCENT') ? '%' : 'đ')}"></span><span th:if="${v.minOrderValue != null and v.minOrderValue.signum() > 0}" th:text="${' · Đơn từ ' + #numbers.formatDecimal(v.minOrderValue,1,'POINT',0,'COMMA') + 'đ'}"></span><span th:if="${v.discountType.equalsIgnoreCase('PERCENT') and v.maxDiscountValue != null and v.maxDiscountValue.signum() > 0}" th:text="${' · Tối đa ' + #numbers.formatDecimal(v.maxDiscountValue,1,'POINT',0,'COMMA') + 'đ'}"></span></span></div></div><button class="rn-notice-pause" type="button" aria-label="Tạm dừng thông báo" aria-pressed="false">Ⅱ</button>
+    </section>
+<section class="rn-auth-shell"><nav class="rn-auth-breadcrumb" aria-label="Đường dẫn"><a th:href="@{/}">Trang chủ</a> / <span th:text="${registerMode} ? 'Đăng ký tài khoản' : 'Đăng nhập tài khoản'">Tài khoản</span></nav><div class="rn-auth-center"><div class="auth-card">
+            
+<p th:if="${checkoutLogin == true}" class="rn-checkout-login">Đăng nhập hoặc tạo tài khoản để tiếp tục thanh toán. Giỏ hàng của bạn vẫn được lưu.</p>
+<nav class="rn-account-tabs" aria-label="Tài khoản"><a th:href="@{/auth}" th:classappend="${!registerMode} ? 'active'">Đăng nhập</a><a th:href="@{/auth(mode='register')}" th:classappend="${registerMode} ? 'active'">Đăng ký</a></nav>
+<div th:unless="${registerMode}">            <div class="text-center mb-4">
+                <h2 class="brand-adidos text-dark">ĐĂNG NHẬP</h2>
+                <p class="text-muted small">Chào mừng trở lại với RealNike</p>
+            </div>
+
+            <p th:if="${param.registered}" class="alert alert-success">Đăng ký thành công. Vui lòng đăng nhập.</p>
+            <div th:if="${param.error}" class="alert alert-danger text-center small py-2" role="alert">
+                <span th:if="${param.error[0] == 'not_found'}">Tài khoản này không tồn tại.</span>
+                <span th:if="${param.error[0] == 'wrong_password'}">Mật khẩu không chính xác.</span>
+                <span th:if="${param.error[0] == 'locked'}">Tài khoản đã bị khóa.</span>
+                <span th:if="${param.error[0] == 'system'}">Hệ thống đăng nhập đang gặp lỗi. Vui lòng thử lại.</span>
+                <span th:if="${param.error[0] == 'invalid_email'}">Email không đúng định dạng.</span>
+                <span th:if="${param.error[0] == 'empty_password'}">Vui lòng nhập mật khẩu.</span>
+                <span th:if="${param.error[0] == 'social'}">Tài khoản này sử dụng đăng nhập mạng xã hội.</span>
+                <span th:unless="${param.error[0] == 'not_found' or param.error[0] == 'wrong_password' or param.error[0] == 'locked' or param.error[0] == 'system' or param.error[0] == 'invalid_email' or param.error[0] == 'empty_password' or param.error[0] == 'social'}">Không thể đăng nhập. Vui lòng kiểm tra email và mật khẩu.</span>
+            </div>
+
+
+
+            <form th:action="@{/login}" method="post" class="needs-validation">
+                <div class="form-floating mb-3">
+                    <input type="email" name="username" class="form-control" autocomplete="email" id="emailInput"
+                           placeholder="Nhập địa chỉ email" th:value="${lastEmail}" required>
+                    <label for="emailInput">Email</label>
+                </div>
+
+                <div class="form-floating mb-4">
+                    <input type="password" name="password" class="form-control" autocomplete="current-password" id="passInput"
+                           placeholder="Nhập mật khẩu" required>
+                    <label for="passInput">Mật khẩu</label>
+                </div>
+
+                <button type="submit" class="btn btn-adidos w-100 mb-3">Đăng nhập</button>
+            </form>
+
+            <div class="text-end mb-3">
+                <a th:href="@{/forgot-password}" class="forgot-link">Quên mật khẩu?</a>
+            </div>
+            <div class="divider"><span>HOẶC TIẾP TỤC VỚI</span></div>
+            <div class="social-login">
+                <a th:href="@{/oauth2/authorization/facebook}" class="btn btn-social btn-facebook w-100 mb-2">
+                    <span class="fb-icon-wrapper">
+                        <i class="fab fa-facebook-f"></i>
+                    </span>
+                    Tiếp tục với Facebook
+                </a>
+
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-social btn-google-dark w-100">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
+                         alt="Google" class="gg-icon">
+                    Tiếp tục với Google
+                </a>
+            </div>
+
+            
+
+            <div class="text-center mt-4 small">
+                Chưa có tài khoản?
+                <a th:href="@{/auth(mode='register')}" class="text-dark fw-bold">Tạo ngay</a>
+            </div>
+</div><div th:if="${registerMode}">            <div class="text-center mb-4">
+                <h2 class="brand-adidos text-dark">ĐĂNG KÝ</h2>
+                <p class="text-muted small">Tạo tài khoản RealNike của bạn</p>
+            </div>
+
+            <div th:if="${error}" class="alert alert-dark text-center small py-2" th:text="${error}"></div>
+
+
+
+            <form th:action="@{/register}" th:object="${userRequest}" method="post" class="needs-validation">
+                <div class="form-floating mb-3">
+                    <input type="text" th:field="*{fullName}" class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid' : ''" id="nameInput" placeholder="Họ và tên" required>
+                    <label for="nameInput">Họ và tên</label>
+                    <div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="email" th:field="*{email}" class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''" id="emailRegInput" placeholder="Nhập địa chỉ email" required>
+                    <label for="emailRegInput">Email</label>
+                    <div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input type="tel" required pattern="(?:0|[+]84)[35789][0-9]{8}" title="Số di động Việt Nam, ví dụ 0912345678" th:field="*{phone}" class="form-control" th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid' : ''" id="phoneInput" placeholder="Số điện thoại">
+                    <label for="phoneInput">Số điện thoại</label><div class="invalid-feedback" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                </div>
+
+                <div class="form-floating mb-4">
+                    <input type="password" th:field="*{password}" class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''" autocomplete="new-password" id="passRegInput" placeholder="Nhập mật khẩu" required minlength="6">
+                    <label for="passRegInput">Mật khẩu</label>
+                    <div class="invalid-feedback text-danger small" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <button type="submit" class="btn btn-adidos w-100 mb-3">Đăng ký</button>
+            </form>
+            <div class="divider"><span>HOẶC TIẾP TỤC VỚI</span></div>
+            <div class="social-login">
+                <a th:href="@{/oauth2/authorization/facebook}" class="btn btn-social btn-facebook w-100 mb-2">
+                        <span class="fb-icon-wrapper">
+                            <i class="fab fa-facebook-f"></i>
+                        </span>
+                    Đăng ký bằng Facebook
+                </a>
+                <a th:href="@{/oauth2/authorization/google}" class="btn btn-social btn-google-dark w-100">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" class="gg-icon">
+                    Đăng ký bằng Google
+                </a>
+            </div>
+
+            
+
+            <div class="text-center mt-4 small">
+                Đã có tài khoản? <a th:href="@{/auth}" class="text-dark fw-bold">Đăng nhập</a>
+            </div>
+</div>        </div>
+    </div></section></th:block>
+<th:block th:fragment="page_user_js"></th:block></body></html>

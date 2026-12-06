@@ -23,7 +23,8 @@ public class CartController {
         boolean isLogged = (principal != null);
 
 
-        model.addAttribute("cartItems", cartService.getCartByUser(identifier, isLogged));
+        model.addAttribute("guestCart", !isLogged);
+        model.addAttribute("cartItems", isLogged ? cartService.getCartByUser(identifier, true) : java.util.List.of());
         return "cart/cart";
     }
 }

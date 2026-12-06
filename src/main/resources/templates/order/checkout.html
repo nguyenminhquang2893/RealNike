@@ -7,6 +7,7 @@
 
     <th:block th:fragment="page_user_css">
         <link rel="stylesheet" th:href="@{/css/user/checkout.css}">
+        <link rel="stylesheet" th:href="@{/css/user/checkout-v12.css}">
     </th:block>
 </head>
 
@@ -18,7 +19,7 @@
 
         <div th:if="${error}" class="checkout-error" th:text="${error}"></div>
 
-        <form th:action="@{/checkout/place}" method="post">
+        <form id="rn-checkout-form" th:action="@{/checkout/place}" method="post">
 
             <div class="checkout-grid">
 
@@ -121,9 +122,18 @@
                         <label class="payment-option">
                             <input type="radio" name="paymentMethod" value="PAYOS">
                             <div>
-                                <strong>QR Code</strong>
+                                <strong>VietQR — Chuyển khoản ngân hàng</strong>
                             </div>
                         </label>
+                        <section id="rn-inline-pay" hidden aria-live="polite">
+                          <h4>Thanh toán VietQR</h4>
+                          <p id="rn-inline-status" role="status">Đang tạo mã QR...</p>
+                          <strong id="rn-inline-amount"></strong>
+                          <canvas id="rn-inline-qr" hidden aria-label="Mã VietQR thanh toán"></canvas>
+                          <a id="rn-inline-fallback" hidden target="_blank" rel="noopener noreferrer">Mở PayOS (dự phòng)</a>
+                          <button type="button" id="rn-inline-retry">Thử lại / kiểm tra trạng thái</button>
+                          <a id="rn-inline-order" hidden>Xem đơn hàng</a>
+                        </section>
                     </div>
 
                 </div>
@@ -239,6 +249,8 @@
 
 <th:block th:fragment="page_user_js">
     <script th:src="@{/js/user/checkout.js}"></script>
+    <script th:src="@{/js/user/qr-local-v112.js}"></script>
+    <script th:src="@{/js/user/checkout-v12.js(v=122)}"></script>
 </th:block>
 </body>
 </html>

@@ -31,7 +31,7 @@
             <div class="review-card" th:each="review : ${reviews}">
 
                 <div class="review-header">
-                    <img th:src="${review.avatarUrl != null && !review.avatarUrl.isEmpty() ? review.avatarUrl : '/images/default-avatar.png'}"
+                    <img th:src="@{${review.avatarUrl != null && !review.avatarUrl.isEmpty() ? review.avatarUrl : '/images/default-avatar.svg'}}" th:attr="data-avatar-fallback=@{/images/default-avatar.svg}"
                          alt="Avatar">
 
                     <div>

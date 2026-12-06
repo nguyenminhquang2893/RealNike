@@ -21,7 +21,7 @@
             <p >Quản lý thông tin hồ sơ để bảo mật tài khoản</p>
             <hr>
 
-            <form th:action="@{/profile/update}" method="post" th:object="${user}" enctype="multipart/form-data" class="profile-form-layout">
+            <form th:action="@{/profile/update}" method="post" th:object="${user}" class="profile-form-layout">
 
                 <div class="profile-info-section">
                     <div class="form-group">
@@ -74,26 +74,27 @@
                     </div>
                 </div>
 
-                <div class="profile-avatar-section">
-                    <img th:src="${user.avatarUrl != null && !user.avatarUrl.isEmpty() ? user.avatarUrl : '/images/default-avatar.png'}"
-                         alt="Avatar" class="avatar-preview" id="avatarPreview">
-
-                    <label class="btn-upload">
-                        Chọn Ảnh
-                        <input type="file" name="avatarFile" id="avatarFile" accept=".jpeg, .jpg, .png">
-                    </label>
-
-                    <p>
-                        Dung lượng file tối đa 1 MB<br>Định dạng: .JPEG, .PNG
-                    </p>
-                </div>
-
             </form>
+            <section class="rn-avatar-panel">
+                <h3>Ảnh đại diện</h3>
+                <img th:src="@{${currentAvatar}}" th:attr="data-avatar-fallback=@{/images/default-avatar.svg}" alt="Ảnh đại diện" class="avatar-preview rn-avatar" id="avatarPreview">
+                <p>Thể hiện phong cách của bạn.</p>
+                <form th:action="@{/profile/avatar}" method="post" enctype="multipart/form-data" id="rn-avatar-form">
+                    <label class="rn-avatar-picker" for="avatarFile">Chọn ảnh mới</label>
+                    <input type="file" name="avatarFile" id="avatarFile" accept="image/jpeg,image/png" required>
+                    <small>JPG, PNG · tối đa 2 MB</small>
+                    <button type="submit" class="btn-save" id="rn-avatar-save">Lưu ảnh</button>
+                </form>
+                <form th:action="@{/profile/avatar/reset}" method="post" class="confirm-action" data-message="Khôi phục ảnh đại diện mặc định?">
+                    <button type="submit" class="rn-avatar-reset">Dùng ảnh mặc định</button>
+                </form>
+            </section>
+
         </div>
     </div>
 </th:block>
 <th:block th:fragment="page_user_js">
-    <script th:src="@{/js/user/profile.js}"></script>
+    <script th:src="@{/js/user/profile.js(v=7)}"></script>
 </th:block>
 
 </body>

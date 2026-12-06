@@ -25,6 +25,7 @@ import java.util.List;
 public class ProfileController {
 
     private final UserService userService;
+    private final com.realnike.user.service.AvatarService avatarService;
     private final AddressService addressService;
     private final OrderService orderService;
 
@@ -52,6 +53,21 @@ public class ProfileController {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
+        return "redirect:/profile";
+    }
+
+    @PostMapping("/avatar")
+    public String updateAvatar(@RequestParam("avatarFile") org.springframework.web.multipart.MultipartFile file,
+                               Principal principal, RedirectAttributes flash) {
+        try { avatarService.update(principal.getName(), file); flash.addFlashAttribute("success", "Đã cập nhật ảnh đại diện."); }
+        catch (IllegalArgumentException ex) { flash.addFlashAttribute("error", ex.getMessage()); }
+        return "redirect:/profile";
+    }
+
+    @PostMapping("/avatar/reset")
+    public String resetAvatar(Principal principal, RedirectAttributes flash) {
+        avatarService.reset(principal.getName());
+        flash.addFlashAttribute("success", "Đã khôi phục ảnh đại diện mặc định.");
         return "redirect:/profile";
     }
 

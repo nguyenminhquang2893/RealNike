@@ -12,7 +12,7 @@
     <div th:fragment="content">
         <div class="admin-header">
             <div class="breadcrumb">
-                <span>Quản lý khuyến mại </span>
+                <span>Khuyến mãi sản phẩm</span>
             </div>
             <div class="header-actions">
                 <button class="btn-add" onclick="openModal()">
@@ -21,6 +21,7 @@
             </div>
         </div>
 
+        <p class="page-subtitle">Giảm trực tiếp giá bán của sản phẩm hoặc danh mục đã chọn. Không cần nhập mã tại thanh toán.</p>
         <div class="admin-card">
 
             <div class="card-body">
@@ -84,12 +85,19 @@
                     </div>
 
                     <div class="form-group full-width">
-                        <label>Áp dụng cho danh mục</label>
+                        <label>Áp dụng cho danh mục (bao gồm danh mục con)</label>
                         <select id="categoryIds" multiple class="select2-multiple" style="width: 100%;">
                             <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
                         </select>
                     </div>
 
+                    <div class="form-group full-width">
+                        <label>Áp dụng cho sản phẩm cụ thể</label>
+                        <select id="productIds" multiple style="width:100%">
+                            <option th:each="p : ${products}" th:value="${p.id}" th:text="${p.name}"></option>
+                        </select>
+                        <small>Chọn sản phẩm hoặc danh mục; nếu chọn cả hai, áp dụng cho hợp của hai nhóm.</small>
+                    </div>
                     <div class="form-group full-width">
                         <label>Trạng thái</label>
                         <select id="status">

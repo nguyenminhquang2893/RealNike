@@ -25,9 +25,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                        // public
+                        .requestMatchers("/api/cart/add", "/api/cart/update/**", "/api/cart/remove/**", "/api/cart/guest/import").authenticated()
                         .requestMatchers(
                                 "/",
                                 "/login",
+                                "/auth",
                                 "/register",
                                 "/products/**",
                                 "/css/**",
@@ -47,10 +49,8 @@ public class SecurityConfig {
                                 "/forgot-password",
                                 "/reset-password",
                                 "/promotions/{id}",
-                                "/checkout",
-                                "/checkout/place",
-                                "/checkout/success/**",
-                                "/payment/qr/**"
+                                "/error",
+                                "/favicon.ico"
                                 ,"/about"
                                 ,"/api/try-on/**"
                                 ,"/search"
@@ -69,7 +69,8 @@ public class SecurityConfig {
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/login")
+                        .loginPage("/auth")
+                        .loginProcessingUrl("/login")
                         .failureHandler((request, response, exception) -> {
                             String email = request.getParameter("username");
                             String code = "system";
@@ -80,19 +81,19 @@ public class SecurityConfig {
                                 try { code = users.findByEmail(email).map(u -> u.getPassword() == null || u.getPassword().isBlank() ? "social" : "wrong_password").orElse("not_found"); } catch (RuntimeException ignored) { code = "system"; }
                             }
                             request.getSession().setAttribute("SPRING_SECURITY_LAST_USERNAME", email);
-                            response.sendRedirect(request.getContextPath() + "/login?error=" + code);
+                            response.sendRedirect(request.getContextPath() + "/auth?error=" + code);
                         })
                         .successHandler(customSuccessHandler())
                 )
                 .oauth2Login(oauth2 -> oauth2
-                        .loginPage("/login")
+                        .loginPage("/auth")
                         .successHandler(customSuccessHandler())
                         .userInfoEndpoint(userInfo -> userInfo
                                 .userService(customOAuth2UserService)
                         )
                 )
                 .logout(logout -> logout
-                        .logoutSuccessUrl("/login?logout")
+                        .logoutSuccessUrl("/?logout=1")
                         .permitAll()
                 )
                 .exceptionHandling(exception -> exception

@@ -18,12 +18,12 @@ public class PayOSWebhookController {
     private final PayOSService payOSService;
 
     @PostMapping("/webhook")
-    public ResponseEntity<String> handleWebhook(@RequestBody Map<String, Object> body) {
+    public ResponseEntity<String> handleWebhook(@RequestBody String body) {
         try {
             payOSService.handleWebhook(body);
             return ResponseEntity.ok("OK");
         } catch (Exception e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body("Invalid or unconfirmed webhook");
         }
     }
 }

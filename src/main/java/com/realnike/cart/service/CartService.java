@@ -48,7 +48,7 @@ public class CartService {
     public void clearCart(String identifier, boolean isLogged) {
 
         if (isLogged) {
-            User user = userRepository.findByEmail(identifier)
+            User user = userRepository.lockByEmail(identifier)
                     .orElseThrow(() -> new RuntimeException("Không tìm thấy user"));
 
             cartItemRepository.deleteByUser(user);
@@ -60,6 +60,7 @@ public class CartService {
 
     @Transactional
     public void removeCartItem(Long cartItemId, String identifier, boolean isLogged) {
+        if(isLogged) userRepository.lockByEmail(identifier).orElseThrow();
         CartItem item = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm trong giỏ hàng"));
 
@@ -71,14 +72,16 @@ public class CartService {
 
     @Transactional
     public void addToCart(String identifier, boolean isLogged, CartItemRequest request) {
+        if(isLogged) userRepository.lockByEmail(identifier).orElseThrow();
         ProductVariant variant = variantRepository.findById(request.getProductVariantId())
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy biến thể sản phẩm"));
 
+        if (!"ACTIVE".equalsIgnoreCase(variant.getStatus()) || !"ACTIVE".equalsIgnoreCase(variant.getProduct().getStatus())) throw new RuntimeException("Sản phẩm không còn kinh doanh");
         if (request.getQuantity() == null || request.getQuantity() <= 0) {
             throw new RuntimeException("Số lượng không hợp lệ");
         }
 
-        if (variant.getStockQuantity() < request.getQuantity()) {
+        if (variant.getStockQuantity()==null || variant.getStockQuantity() < request.getQuantity()) {
             throw new RuntimeException("Số lượng tồn kho không đủ!");
         }
 
@@ -139,6 +142,7 @@ public class CartService {
                                Integer quantity,
                                String identifier,
                                boolean isLogged) {
+        if(isLogged) userRepository.lockByEmail(identifier).orElseThrow();
         CartItem item = cartItemRepository.findById(cartItemId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy sản phẩm trong giỏ hàng"));
 
@@ -153,7 +157,7 @@ public class CartService {
             return;
         }
 
-        if (quantity > item.getProductVariant().getStockQuantity()) {
+        if (item.getProductVariant().getStockQuantity()==null || quantity > item.getProductVariant().getStockQuantity()) {
             throw new RuntimeException("Vượt quá số lượng tồn kho!");
         }
 
@@ -167,7 +171,7 @@ public class CartService {
             return;
         }
 
-        User user = userRepository.findByEmail(userEmail)
+        User user = userRepository.lockByEmail(userEmail)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy user"));
 
         List<CartItem> guestItems = cartItemRepository.findBySessionId(sessionId);
@@ -200,6 +204,29 @@ public class CartService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public CartItemResponse quoteGuest(Long id, int quantity) {
+        ProductVariant variant = variantRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Sản phẩm không còn tồn tại"));
+        if (!"ACTIVE".equalsIgnoreCase(variant.getStatus()) || !"ACTIVE".equalsIgnoreCase(variant.getProduct().getStatus())) throw new IllegalArgumentException("Sản phẩm không còn kinh doanh");
+        return toCartItemResponse(CartItem.builder().productVariant(variant).quantity(quantity).build());
+    }
+
+    // Đồng bộ một lần, không tin giá hoặc tồn kho từ trình duyệt.
+    public java.util.List<Long> importGuest(String email, java.util.List<CartItemRequest> items) {
+        User user = userRepository.lockByEmail(email).orElseThrow();
+        java.util.List<Long> adjusted = new java.util.ArrayList<>();
+        for (CartItemRequest req : items) {
+            Long id = req.getProductVariantId();
+            ProductVariant v = variantRepository.findById(id).orElse(null);
+            if (v == null || !"ACTIVE".equalsIgnoreCase(v.getStatus()) || !"ACTIVE".equalsIgnoreCase(v.getProduct().getStatus())) { adjusted.add(id); continue; }
+            int current = cartItemRepository.findByUserIdAndProductVariantId(user.getId(), id).map(CartItem::getQuantity).orElse(0);
+            int qty = Math.max(0, Math.min(req.getQuantity(), v.getStockQuantity() - current));
+            if (qty != req.getQuantity()) adjusted.add(id);
+            if (qty > 0) addToCart(email, true, CartItemRequest.builder().productVariantId(id).quantity(qty).build());
+        }
+        return adjusted;
+    }
+
     private void validateCartItemOwner(CartItem item, String identifier, boolean isLogged) {
         if (isLogged) {
             User user = userRepository.findByEmail(identifier)
@@ -222,8 +249,8 @@ public class CartService {
                 ? variant.getProduct().getCategory().getId()
                 : null;
 
-        BigDecimal finalPrice = promotionService.calculateDiscountedPrice(
-                categoryId,
+        BigDecimal finalPrice = promotionService.calculateProductPrice(
+                variant.getProduct(),
                 variant.getPrice()
         );
 

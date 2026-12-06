@@ -1,6 +1,6 @@
 const API_URL = '/admin/promotions/api';
 
-document.addEventListener('DOMContentLoaded', loadPromotions);
+const escapePromotionText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 async function loadPromotions() {
     const res = await fetch(API_URL);
@@ -10,11 +10,11 @@ async function loadPromotions() {
     tbody.innerHTML = data.map(p => `
         <tr>
             <td>#${p.id}</td>
-            <td><strong>${p.promotionName}</strong></td>
+            <td><strong>${escapePromotionText(p.promotionName)}</strong></td>
             <td><span class="badge-info">${p.discountType === 'PERCENT' ? 'Phần trăm' : 'Cố định'}</span></td>
             <td class="text-danger font-bold">${p.discountValue.toLocaleString()}${p.discountType === 'PERCENT' ? '%' : 'đ'}</td>
             <td><small>${new Date(p.startDate).toLocaleDateString()} - ${new Date(p.endDate).toLocaleDateString()}</small></td>
-            <td><span class="badge-${p.status === 'ACTIVE' ? 'success' : 'danger'}">${p.status}</span></td>
+            <td><span class="badge-${p.status === 'ACTIVE' ? 'success' : 'danger'}">${escapePromotionText(p.status)}</span></td>
             <td class="text-center">
                 <button class="btn-edit" onclick="editPromotion(${p.id})"><i class="fas fa-edit"></i></button>
                 <button class="btn-delete" onclick="deletePromotion(${p.id})"><i class="fas fa-trash"></i></button>
@@ -27,6 +27,7 @@ async function loadPromotions() {
 // Bật bộ tìm kiếm khi load trang
 $(document).ready(function() {
     loadPromotions();
+    $('#productIds').select2({placeholder: 'Tìm sản phẩm...', allowClear: true});
     $('#categoryIds').select2({
         placeholder: "Tìm kiếm danh mục...",
         allowClear: true
@@ -58,6 +59,7 @@ async function editPromotion(id) {
             $('#categoryIds').val(null).trigger('change');
         }
 
+        $('#productIds').val((p.productIds || []).map(String)).trigger('change');
         document.getElementById('modalTitle').innerText = "Cập nhật khuyến mãi #" + id;
         openModal(true);
     }
@@ -65,6 +67,7 @@ async function editPromotion(id) {
 
 async function savePromotion() {
     // Lấy dữ liệu từ bộ tìm kiếm Select2 thay vì DOM thuần
+    if (!document.getElementById('promotionForm').reportValidity()) return;
     const selectedCatIds = $('#categoryIds').val() || [];
     const selectedCategories = selectedCatIds.map(id => ({ id: parseInt(id) }));
 
@@ -79,7 +82,8 @@ async function savePromotion() {
         startDate: document.getElementById('startDate').value,
         endDate: document.getElementById('endDate').value,
         status: document.getElementById('status').value,
-        categories: selectedCategories // Bắn dữ liệu lên Backend
+        categories: selectedCategories,
+        productIds: ($('#productIds').val() || []).map(Number)
     };
 
     const res = await fetch(API_URL, {
@@ -91,6 +95,8 @@ async function savePromotion() {
     if (res.ok) {
         closeModal();
         loadPromotions();
+    } else {
+        alert(await res.text());
     }
 }
 
@@ -98,6 +104,7 @@ function openModal(isEdit = false) {
     if (!isEdit) {
         document.getElementById('promotionForm').reset();
         document.getElementById('id').value = '';
+        $('#productIds').val(null).trigger('change');
         $('#categoryIds').val(null).trigger('change'); // Reset cả ô tìm kiếm
         document.getElementById('modalTitle').innerText = "Thêm khuyến mãi mới";
     }

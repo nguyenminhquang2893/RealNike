@@ -11,11 +11,12 @@
         <div th:fragment="content_user" class="container cart-page">
             <h2 class="cart-title">GIỎ HÀNG CỦA BẠN</h2>
 
-            <div th:if="${#lists.isEmpty(cartItems)}">
+            <section th:if="${guestCart}" id="rn-guest-cart" aria-live="polite"><p>Đang tải giỏ hàng...</p></section>
+            <div th:if="${!guestCart and #lists.isEmpty(cartItems)}">
                 <p>Giỏ hàng trống. <a th:href="@{/}" class="empty-cart-link">Mua sắm ngay</a></p>
             </div>
 
-            <table th:unless="${#lists.isEmpty(cartItems)}" class="cart-table">
+            <table th:if="${!guestCart and !#lists.isEmpty(cartItems)}" class="cart-table">
                 <tr>
                     <th>Sản phẩm</th>
                     <th>Biến thể </th>
@@ -94,7 +95,7 @@
                 </tr>
             </table>
 
-            <div th:unless="${#lists.isEmpty(cartItems)}" class="cart-summary">
+            <div th:if="${!guestCart and !#lists.isEmpty(cartItems)}" class="cart-summary">
                 <div class="summary-line">
                     <span>Tạm tính</span>
                     <strong id="cartSubtotal">0đ</strong>
@@ -111,7 +112,7 @@
         </div>
 
         <th:block th:fragment="page_user_js">
-            <script th:src="@{/js/user/cart.js}"></script>
+            <script th:src="@{/js/user/cart.js(v=12)}"></script>
         </th:block>
     </body>
 </html>

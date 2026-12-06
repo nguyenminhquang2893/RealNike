@@ -81,13 +81,13 @@
                             <div th:each="review : ${reviews}" class="review-item">
 
                                 <div class="review-user">
-                                    <img th:src="${review.avatarUrl != null && !review.avatarUrl.isEmpty() ? review.avatarUrl : '/images/default-avatar.png'}"
+                                    <img th:src="@{${review.avatarUrl != null && !review.avatarUrl.isEmpty() ? review.avatarUrl : '/images/default-avatar.svg'}}" th:attr="data-avatar-fallback=@{/images/default-avatar.svg}"
                                          alt="Avatar">
 
                                     <div>
                                         <strong th:text="${review.userName}"></strong>
 
-                                        <div class="review-stars">
+                                        <div class="review-stars" th:if="${review.rating != null and review.rating >= 1 and review.rating <= 5}">
                                             <span th:each="i : ${#numbers.sequence(1, review.rating)}">★</span>
                                         </div>
 
@@ -143,6 +143,7 @@
                     <div class="rn-detail-kicker">MOVE YOUR WAY <span></span></div>
                     <span class="brand-label" th:text="${product.brand} ?: 'REALNIKE'">BRAND</span>
                     <h1 class="pro-title" th:text="${product.name}">Tên sản phẩm</h1>
+                    <div class="rn-card-rating" th:if="${rnRatingCounts != null and rnRatingCounts.containsKey(product.id)}"><span class="rn-rating-star" aria-hidden="true">★</span><span th:text="${#numbers.formatDecimal(rnRatingAverages.get(product.id),1,1,'POINT')}"></span><span class="rn-rating-count" th:text="${'(' + rnRatingCounts.get(product.id) + ' đánh giá)'}"></span></div>
 
                     <div class="pro-price-container" id="product-price-container">
                         <th:block th:if="${product.hasPromotion}">
@@ -420,8 +421,8 @@
     </div>
 
     <th:block th:fragment="page_user_js">
-        <script th:src="@{/js/user/product-detail.js}"></script>
-        <script th:src="@{/js/user/virtual-try-on.js}"></script>
+        <script th:src="@{/js/user/product-detail.js(v=12)}"></script>
+        <script th:src="@{/js/user/virtual-try-on.js(v=5)}"></script>
     </th:block>
 </body>
 </html>

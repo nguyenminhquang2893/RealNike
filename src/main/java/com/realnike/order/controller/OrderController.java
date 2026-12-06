@@ -28,19 +28,31 @@ import java.util.Map;
 public class OrderController {
 
     private final CartService cartService;
+    private final com.realnike.order.service.PayOSDraftService draftService;
     private final AddressService addressService;
     private final OrderService orderService;
     private final PayOSService payOSService;
     private final VoucherService voucherService;
     private final OrderMailService orderMailService;
+    private final com.realnike.order.repository.PaymentRepository paymentRepository;
+
+    @GetMapping("/payment/payos/checkout-return")
+    public String draftReturn(@RequestParam Long code, Principal principal) {
+        if(principal==null)return "redirect:/auth";
+        try { var d=draftService.status(code,principal.getName());
+            if("PAID".equals(d.state()) && d.orderId()!=null) return "redirect:/checkout/success/"+d.orderId();
+        } catch(RuntimeException ignored) {}
+        return "redirect:/checkout";
+    }
 
     @GetMapping("/checkout")
     public String checkoutPage(Model model, Principal principal, HttpSession session) {
+        if (principal == null) return "redirect:/auth";
         boolean isLogged = principal != null;
         String identifier = isLogged ? principal.getName() : session.getId();
 
         List<CartItemResponse> cartItems = cartService.getCartByUser(identifier, isLogged);
-        if (cartItems.isEmpty()) {
+        if (cartItems.isEmpty() && draftService.active(principal.getName()) == null) {
             return "redirect:/cart";
         }
 
@@ -80,15 +92,14 @@ public class OrderController {
                              HttpSession session,
                              RedirectAttributes redirectAttributes) {
         try {
-            Long orderId = principal != null
-                    ? orderService.placeOrder(principal.getName(), request)
-                    : orderService.placeGuestOrder(session.getId(), request);
+            if (principal == null) return "redirect:/auth";
+            if ("PAYOS".equalsIgnoreCase(request.getPaymentMethod())) return "redirect:/checkout";
+            Long orderId = orderService.placeOrder(principal.getName(), request);
 
             String method = request.getPaymentMethod() == null ? "COD" : request.getPaymentMethod().trim().toUpperCase();
 
             if ("PAYOS".equals(method)) {
-                String checkoutUrl = payOSService.createPaymentLink(orderId);
-                return "redirect:" + checkoutUrl;
+                return "redirect:/payment/payos/wait/" + orderId;
             }
 
             return "redirect:/checkout/success/" + orderId;
@@ -101,6 +112,7 @@ public class OrderController {
 
     @GetMapping("/checkout/success/{id}")
     public String checkoutSuccess(@PathVariable Long id, Model model, Principal principal) {
+        if (principal == null) return "redirect:/auth";
         boolean isLogged = principal != null;
 
         OrderResponse order = isLogged
@@ -123,31 +135,83 @@ public class OrderController {
         return "order/qr_payment";
     }
 
-    @GetMapping("/payment/payos/return")
-    public String payosReturn(@RequestParam Long orderId, RedirectAttributes redirectAttributes) {
+    @GetMapping("/payment/payos/wait/{id}")
+    public String waitPayOS(@PathVariable Long id, Principal principal, Model model) {
+        if (principal == null) return "redirect:/auth";
+        var order = orderService.getOrderDetail(id, principal.getName());
+        var payment = paymentRepository.findByOrderId(id).orElseThrow();
+        if (!"PAYOS".equals(payment.getPaymentMethod()) || payment.getStatus() != com.realnike.order.enums.PaymentStatus.UNPAID)
+            return "redirect:/checkout/success/" + id;
+        model.addAttribute("order", order);
+        model.addAttribute("checkoutUrl", payment.getCheckoutUrl());
+        model.addAttribute("payable", order.getFinalAmount() != null && order.getFinalAmount().signum() > 0
+                && payment.getAmount() != null && payment.getAmount().compareTo(order.getFinalAmount()) == 0);
+        return "order/payos_wait";
+    }
+
+    @PostMapping("/payment/payos/start/{id}")
+    public String startPayOS(@PathVariable Long id, Principal principal, RedirectAttributes flash) {
+        if (principal == null) return "redirect:/auth";
+        orderService.getOrderDetail(id, principal.getName());
+        try { return "redirect:" + payOSService.createPaymentLink(id); }
+        catch (RuntimeException e) { flash.addFlashAttribute("paymentError", "Không thể mở link PayOS. Kiểm tra cấu hình hoặc thử lại sau."); return "redirect:/payment/payos/wait/" + id; }
+    }
+
+    @PostMapping("/api/payment/payos/prepare/{id}")
+    @ResponseBody
+    public ResponseEntity<?> preparePayOS(@PathVariable Long id, Principal principal) {
+        if (principal == null) return ResponseEntity.status(401).build();
+        try { orderService.getOrderDetail(id, principal.getName()); }
+        catch (RuntimeException e) { return ResponseEntity.status(404).build(); }
         try {
+            String url = payOSService.createPaymentLink(id);
+            var prepared = paymentRepository.findByOrderId(id).orElseThrow();
+            return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore()).body(Map.of("checkoutUrl", url, "qrCode", prepared.getQrCode() == null ? "" : prepared.getQrCode()));
+        } catch (RuntimeException e) {
+            org.slf4j.LoggerFactory.getLogger(OrderController.class).warn("Không tạo được link PayOS cho đơn {} ({})", id, e.getClass().getSimpleName());
+            return ResponseEntity.badRequest().body(Map.of("message", "Không tạo được link PayOS. Kiểm tra số tiền, cấu hình API và kết nối mạng."));
+        }
+    }
+
+    @GetMapping("/api/payment/payos/status/{id}")
+    @ResponseBody
+    public ResponseEntity<?> paymentStatus(@PathVariable Long id, Principal principal) {
+        if (principal == null) return ResponseEntity.status(401).build();
+        try { orderService.getOrderDetail(id, principal.getName()); }
+        catch (RuntimeException e) { return ResponseEntity.status(404).build(); }
+        var payment = paymentRepository.findByOrderId(id).orElse(null);
+        if (payment == null || !"PAYOS".equals(payment.getPaymentMethod())) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().cacheControl(org.springframework.http.CacheControl.noStore())
+                .body(Map.of("status", payment.getStatus().name()));
+    }
+
+    @GetMapping("/payment/payos/return")
+    public String payosReturn(@RequestParam Long orderId, Principal principal, RedirectAttributes redirectAttributes) {
+        try {
+            if (principal == null) return "redirect:/auth";
+            orderService.getOrderDetail(orderId, principal.getName());
             payOSService.syncPaymentStatus(orderId);
 
-            orderMailService.sendGuestOrderDetail(orderId);
-
-            redirectAttributes.addFlashAttribute("success", "Thanh toán PayOS thành công!");
+            redirectAttributes.addFlashAttribute("success", "Đã kiểm tra trạng thái thanh toán.");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
-        return "redirect:/checkout/success/" + orderId;
+        return "redirect:/payment/payos/wait/" + orderId;
     }
 
     @GetMapping("/payment/payos/cancel")
-    public String payosCancel(@RequestParam Long orderId, RedirectAttributes redirectAttributes) {
+    public String payosCancel(@RequestParam Long orderId, Principal principal, RedirectAttributes redirectAttributes) {
         try {
+            if (principal == null) return "redirect:/auth";
+            orderService.getOrderDetail(orderId, principal.getName());
             payOSService.cancelPayOSOrder(orderId);
-            redirectAttributes.addFlashAttribute("error", "Bạn đã hủy thanh toán PayOS. Đơn hàng đã bị hủy và hoàn kho.");
+            redirectAttributes.addFlashAttribute("error", "Đã kiểm tra trạng thái giao dịch.");
         } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
 
-        return "redirect:/checkout/success/" + orderId;
+        return "redirect:/payment/payos/wait/" + orderId;
     }
 
     @GetMapping("/api/vouchers/check")

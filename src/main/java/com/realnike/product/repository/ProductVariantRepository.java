@@ -11,6 +11,10 @@ import java.util.Optional;
 @Repository
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, Long> {
 
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @Query("select v from ProductVariant v where v.id = :id")
+    Optional<ProductVariant> lockById(@org.springframework.data.repository.query.Param("id") Long id);
+
     // Lấy tất cả các biến thể của một sản phẩm
     List<ProductVariant> findByProductId(Long productId);
 

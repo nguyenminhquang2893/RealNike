@@ -14,7 +14,7 @@ public class ReviewMapper {
                 .productId(review.getProduct() != null ? review.getProduct().getId() : null)
                 .productName(review.getProduct() != null ? review.getProduct().getName() : "Không xác định")
                 .userName(review.getUser().getFullName())
-                .avatarUrl(review.getUser().getAvatarUrl())
+                .avatarUrl(com.realnike.user.service.AvatarService.display(review.getUser().getAvatarUrl()))
                 .rating(review.getRating())
                 .comment(review.getComment())
                 .variantInfo(variantInfo)

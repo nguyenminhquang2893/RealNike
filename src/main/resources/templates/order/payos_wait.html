@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" th:replace="~{layouts/main :: layout_user}">
+<head><title th:fragment="page_title">Thanh toán VietQR | RealNike</title>
+<th:block th:fragment="page_user_css"><link rel="stylesheet" th:href="@{/css/user/checkout.css}"><link rel="stylesheet" th:href="@{/css/user/payos-v11.css(v=112)}"></th:block></head>
+<body><th:block th:fragment="content_user">
+<section class="rn-pay-wait" id="rn-pay-wait" th:data-prepare-url="@{/api/payment/payos/prepare/{id}(id=${order.id})}" th:data-payable="${payable}" th:data-status-url="@{/api/payment/payos/status/{id}(id=${order.id})}" th:data-success-url="@{/checkout/success/{id}(id=${order.id})}">
+<p class="rn-pay-kicker">REALNIKE / THANH TOÁN AN TOÀN</p><h1>Thanh toán qua VietQR</h1>
+<p>Đơn hàng <strong th:text="${'#' + order.id}"></strong></p>
+<div class="rn-pay-amount" th:text="${#numbers.formatDecimal(order.finalAmount,0,'COMMA',0,'POINT') + ' đ'}"></div>
+<p id="rn-pay-status" role="status" aria-live="polite">Đang chờ xác nhận thanh toán</p>
+<p th:if="${paymentError}" th:text="${paymentError}" role="alert"></p>
+<p th:unless="${payable}" role="alert" class="rn-pay-error">Số tiền đơn hàng không hợp lệ. Không thể tạo QR. Vui lòng kiểm tra đơn hàng hoặc liên hệ cửa hàng.</p>
+<div th:if="${payable}" id="rn-pay-embed" hidden><canvas id="rn-pay-qr" role="img" aria-label="Mã VietQR thanh toán đơn hàng"></canvas></div>
+<p th:if="${payable}" id="rn-pay-embed-message" role="status">Đang tạo mã QR thanh toán...</p>
+<p>Hệ thống tự kiểm tra giao dịch, kể cả khi bạn đóng trang này.</p>
+<form th:if="${payable}" id="rn-pay-form" method="post" th:action="@{/payment/payos/start/{id}(id=${order.id})}" target="_blank"><button class="rn-pay-primary" type="submit">Mở trang PayOS (dự phòng)</button></form>
+<button type="button" id="rn-pay-check" class="rn-pay-secondary">Kiểm tra trạng thái</button>
+<a th:href="@{/profile/orders}">Xem đơn hàng của tôi</a>
+<p class="rn-pay-note">Không chuyển khoản lần thứ hai nếu đã thanh toán. Nếu giao dịch chưa được ghi nhận, hãy kiểm tra lại hoặc liên hệ cửa hàng.</p>
+</section></th:block>
+<th:block th:fragment="page_user_js"><script th:src="@{/js/user/qr-local-v112.js}"></script><script th:src="@{/js/user/payos-v11.js(v=112)}"></script></th:block></body></html>

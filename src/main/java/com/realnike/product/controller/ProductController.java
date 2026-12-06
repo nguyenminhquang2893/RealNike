@@ -73,11 +73,15 @@ public class ProductController {
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) List<String> brands,
             @RequestParam(required = false) List<String> materials,
+            @RequestParam(required = false) List<String> sizes,
+            @RequestParam(required = false) List<String> colors,
+            @RequestParam(defaultValue = "false") boolean inStock,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "8") int size,
             @RequestParam(required = false) String sort,
             Model model) {
 
+        page = Math.max(0, Math.min(page, 100000)); size = Math.max(1, Math.min(size, 48));
         CategoryResponse currentCategory = categoryService.getById(id);
 
         Page<ProductResponse> productPage =
@@ -87,6 +91,7 @@ public class ProductController {
                         maxPrice,
                         brands,
                         materials,
+                        sizes, colors, inStock,
                         sort,
                         page,
                         size
@@ -110,6 +115,11 @@ public class ProductController {
 
         model.addAttribute("selectedBrands", brands);
         model.addAttribute("selectedMaterials", materials);
+        model.addAttribute("selectedSizes", sizes);
+        model.addAttribute("selectedColors", colors);
+        model.addAttribute("inStock", inStock);
+        model.addAttribute("filterSizes", productService.getAllSizes().stream().map(v -> v.getSizeName()).filter(java.util.Objects::nonNull).distinct().sorted().toList());
+        model.addAttribute("filterColors", productService.getAllColors().stream().map(v -> v.getColorName()).filter(java.util.Objects::nonNull).distinct().sorted().toList());
 
         return "product/category";
     }
@@ -123,17 +133,22 @@ public class ProductController {
             @RequestParam(required = false) BigDecimal maxPrice,
             @RequestParam(required = false) List<String> brands,
             @RequestParam(required = false) List<String> materials,
+            @RequestParam(required = false) List<String> sizes,
+            @RequestParam(required = false) List<String> colors,
+            @RequestParam(defaultValue = "false") boolean inStock,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "8") int size,
             @RequestParam(required = false) String sort,
             Model model) {
 
+        page = Math.max(0, Math.min(page, 100000)); size = Math.max(1, Math.min(size, 48));
         Page<ProductResponse> productPage = productService.searchProductsPage(
                 keyword,
                 minPrice,
                 maxPrice,
                 brands,
                 materials,
+                sizes, colors, inStock,
                 sort,
                 page,
                 size
@@ -163,6 +178,11 @@ public class ProductController {
         model.addAttribute("maxPrice", maxPrice);
         model.addAttribute("selectedBrands", brands);
         model.addAttribute("selectedMaterials", materials);
+        model.addAttribute("selectedSizes", sizes);
+        model.addAttribute("selectedColors", colors);
+        model.addAttribute("inStock", inStock);
+        model.addAttribute("filterSizes", productService.getAllSizes().stream().map(v -> v.getSizeName()).filter(java.util.Objects::nonNull).distinct().sorted().toList());
+        model.addAttribute("filterColors", productService.getAllColors().stream().map(v -> v.getColorName()).filter(java.util.Objects::nonNull).distinct().sorted().toList());
 
         model.addAttribute("brands", productService.getBrandsForSearch(keyword));
         model.addAttribute("materials", productService.getMaterialsForSearch(keyword));

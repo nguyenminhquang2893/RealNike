@@ -165,3 +165,4 @@
 .review-product-info a:hover {
     text-decoration: underline;
 }
+.admin-review-page .review-stars, .admin-review-page .review-stars span {color:#e5a000;}

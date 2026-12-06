@@ -3,11 +3,12 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<div th:fragment="product_card(product)" class="adidas-card">
+<div th:fragment="product_card(product)" class="adidas-card" th:classappend="${product.soldOut} ? 'rn-sold-out' : ''">
     <a th:href="@{/product/{id}(id=${product.id})}" class="adidas-card-link">
 
         <div class="adidas-card-image">
-            <img th:src="@{${product.primaryImageUrl}}" th:alt="${product.name}">
+            <span class="rn-sold-out-label" th:if="${product.soldOut}">Hết hàng</span>
+            <img loading="lazy" decoding="async" th:src="@{${product.primaryImageUrl}}" th:alt="${product.name}">
 
         </div>
 
@@ -57,6 +58,11 @@
                 Áo Polo Tennis 3 Sọc Club
             </h3>
 
+            <div class="rn-card-rating" th:if="${rnRatingCounts != null and rnRatingCounts.containsKey(product.id)}">
+                <span class="rn-rating-star" aria-hidden="true">★</span>
+                <span th:text="${#numbers.formatDecimal(rnRatingAverages.get(product.id),1,1,'POINT')}" ></span>
+                <span class="rn-rating-count" th:text="${'(' + rnRatingCounts.get(product.id) + ' đánh giá)'}"></span>
+            </div>
             <p class="adidas-product-category" th:text="${product.brand}">
                 Performance
             </p>

@@ -14,7 +14,9 @@
 <th:block th:fragment="content_user">
     <div class="checkout-result-page">
         <div class="checkout-result-box">
-            <h1>Đặt hàng thành công</h1>
+            <h1 th:text="${order.orderStatus.name() == 'CANCELLED' ? 'Đơn hàng đã hủy' : (order.paymentMethod == 'PAYOS' and order.paymentStatus.name() != 'PAID' ? 'Đang chờ thanh toán' : 'Đặt hàng thành công')}"></h1>
+            <p th:if="${order.paymentMethod == 'PAYOS'}" th:text="${order.paymentStatus.name() == 'PAID' ? 'Đã xác nhận thanh toán QR' : 'Thanh toán chưa được xác nhận thành công.'}"></p>
+            <a th:if="${order.paymentMethod == 'PAYOS' and order.paymentStatus.name() != 'PAID' and order.orderStatus.name() != 'CANCELLED'}" th:href="@{/payment/payos/wait/{id}(id=${order.id})}" class="checkout-secondary-btn">Tiếp tục thanh toán / kiểm tra trạng thái</a>
 
             <p>Cảm ơn bạn đã mua hàng tại RealNike.</p>
 

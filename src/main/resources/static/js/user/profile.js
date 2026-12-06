@@ -171,33 +171,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const confirmActions = document.querySelectorAll('.confirm-action');
 
     confirmActions.forEach(element => {
-        element.addEventListener('submit', function (e) {
+        element.addEventListener('submit', async function (e) {
             const message = this.getAttribute('data-message') || 'Bạn có chắc chắn muốn thực hiện?';
 
-            if (!confirm(message)) {
-                e.preventDefault();
-            }
+            e.preventDefault();
+            if (await RNFeedback.confirm(message)) HTMLFormElement.prototype.submit.call(this);
         });
     });
-
-    const avatarFile = document.getElementById('avatarFile');
-    const avatarPreview = document.getElementById('avatarPreview');
-
-    if (avatarFile && avatarPreview) {
-        avatarFile.addEventListener('change', function (event) {
-            const file = event.target.files[0];
-
-            if (file) {
-                const reader = new FileReader();
-
-                reader.onload = function (e) {
-                    avatarPreview.src = e.target.result;
-                };
-
-                reader.readAsDataURL(file);
-            }
-        });
-    }
 
     const provinceSelect = document.getElementById("province");
     const districtSelect = document.getElementById("district");

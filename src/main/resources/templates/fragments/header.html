@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" >
     <body>
-    <header th:fragment="header" class="site-header" id="main-header">
+    <header th:fragment="header" class="site-header" id="main-header" th:data-authenticated="${chatOwner != 'guest'}">
         <div class="container header-inner">
             <a th:href="@{/}" class="logo">REALNIKE</a>
 
@@ -54,7 +54,7 @@
                 <div class="action-icon profile-dropdown-container">
 
                     <!-- Guest -->
-                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="profile-trigger rn-login-open" aria-label="Mở đăng nhập">
+                    <a sec:authorize="isAnonymous()" th:href="@{/auth}" class="profile-trigger" aria-label="Đăng nhập hoặc đăng ký">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
                              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
@@ -65,11 +65,7 @@
                     <!-- Logged in -->
                     <div sec:authorize="isAuthenticated()" class="account-dropdown">
                         <a th:href="@{/profile}" class="profile-trigger">
-                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
-                                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                                <circle cx="12" cy="7" r="4"></circle>
-                            </svg>
+                            <img class="rn-header-avatar rn-avatar" th:src="@{${currentAvatar}}" alt="Tài khoản của tôi" width="36" height="36" data-avatar-fallback th:attr="data-avatar-fallback=@{/images/default-avatar.svg}">
                         </a>
 
                         <ul class="dropdown-menu">
@@ -96,36 +92,6 @@
                     <span class="cart-badge" >0</span>
                 </a>
             </div>
-        </div>
-        <!-- Popup đăng nhập trực tiếp, không sử dụng iframe -->
-        <div id="rn-login-modal" class="rn-login-modal" aria-hidden="true">
-            <div class="rn-login-backdrop" data-rn-close="true"></div>
-            <section class="rn-login-dialog" role="dialog" aria-modal="true"
-                     aria-labelledby="rn-login-title" tabindex="-1">
-                <button type="button" class="rn-login-close" aria-label="Đóng đăng nhập">&times;</button>
-                <div class="rn-login-brand-row"><a class="rn-login-brand" th:href="@{/}">REALNIKE<span>.</span></a><span class="rn-login-home-hint">Đăng nhập tài khoản</span></div>
-                <h2 id="rn-login-title">ĐĂNG NHẬP</h2>
-                <p class="rn-login-subtitle">Chào mừng trở lại với RealNike</p>
-                <form class="rn-login-form" th:action="@{/login}" method="post">
-                    <label for="rn-login-email">Email</label>
-                    <input id="rn-login-email" type="email" name="username"
-                           autocomplete="username" placeholder=" " required>
-                    <label for="rn-login-password">Mật khẩu</label>
-                    <div class="rn-password-field">
-                        <input id="rn-login-password" type="password" name="password"
-                               autocomplete="current-password" placeholder=" " required>
-                        <button class="rn-password-toggle" type="button" aria-label="Hiện mật khẩu" aria-pressed="false">Hiện</button>
-                    </div>
-                    <button class="rn-login-submit" type="submit">ĐĂNG NHẬP</button>
-                    <div class="rn-login-forgot"><a th:href="@{/forgot-password}">Quên mật khẩu?</a></div>
-                </form>
-                <div class="rn-login-separator"><span>HOẶC</span></div>
-                <div class="rn-login-social">
-                    <a th:href="@{/oauth2/authorization/facebook}"><span class="rn-social-icon rn-fb-icon">f</span>Tiếp tục với Facebook</a>
-                    <a th:href="@{/oauth2/authorization/google}"><span class="rn-social-icon rn-google-icon">G</span>Tiếp tục với Google</a>
-                </div>
-                <p class="rn-login-register">Chưa có tài khoản? <a th:href="@{/register}">Tạo ngay</a></p>
-            </section>
         </div>
     </header>
     </body>

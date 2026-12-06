@@ -25,7 +25,7 @@ document.addEventListener("DOMContentLoaded", function () {
         const variantId = getSelectedVariantId();
 
         if (!variantId) {
-            alert("Vui lòng chọn size trước khi thử đồ");
+            RNFeedback.toast("Vui lòng chọn size trước khi thử đồ", "warning");
             return;
         }
 
@@ -53,13 +53,13 @@ document.addEventListener("DOMContentLoaded", function () {
         if (!file) return;
 
         if (!file.type.startsWith("image/")) {
-            alert("Vui lòng chọn file ảnh");
+            RNFeedback.toast("Vui lòng chọn file ảnh", "warning");
             fileInput.value = "";
             return;
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            alert("Ảnh không được vượt quá 5MB");
+            RNFeedback.toast("Ảnh không được vượt quá 5MB", "warning");
             fileInput.value = "";
             return;
         }
@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         try {
             setLoading(true);
-            showMessage("AI đang thử toàn bộ màu của sản phẩm, vui lòng chờ...");
+            showMessage("AI đang thử màu đã chọn, vui lòng chờ...");
             clearResults();
             hideHistory();
 
@@ -126,11 +126,15 @@ document.addEventListener("DOMContentLoaded", function () {
                 renderFallbackSingleResult(data);
             }
 
+            if (data.status === "FAILED") {
+                throw new Error("AI không tạo được ảnh. Vui lòng thử lại.");
+            }
+
             if (resultBox) {
                 resultBox.style.display = "block";
             }
 
-            showMessage("Thử đồ thành công. Hãy chọn màu bạn thấy hợp nhất.", false);
+            showMessage("Thử đồ thành công. Để thử màu khác, hãy chọn màu rồi thử lại.", false);
 
         } catch (error) {
             console.error(error);
@@ -361,7 +365,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (submitBtn) {
             submitBtn.disabled = isLoading;
             submitBtn.textContent = isLoading
-                ? "Đang thử toàn bộ màu..."
+                ? "Đang thử màu đã chọn..."
                 : "Bắt đầu thử đồ";
         }
     }

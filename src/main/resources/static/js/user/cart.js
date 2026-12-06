@@ -14,6 +14,11 @@ document.addEventListener("DOMContentLoaded", function () {
         const max = Number(input.dataset.max);
         let qty = Number(input.value);
 
+        if (max <= 0) {
+            input.disabled=true; if(minusBtn)minusBtn.disabled=true;if(plusBtn)plusBtn.disabled=true;
+            row.classList.add('rn-cart-unavailable');
+            return;
+        }
         if (!qty || qty < 1) qty = 1;
         if (qty > max) qty = max;
 
@@ -75,8 +80,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 await syncQuantity(input.dataset.id, qty);
                 if (window.updateCartBadge) window.updateCartBadge();
             } catch (e) {
-                alert(e.message);
-                location.reload();
+                RNFeedback.toast(e.message, "error");
+                setTimeout(() => location.reload(), 1600);
             }
         });
 
@@ -101,8 +106,8 @@ document.addEventListener("DOMContentLoaded", function () {
                 await syncQuantity(input.dataset.id, qty);
                 if (window.updateCartBadge) window.updateCartBadge();
             } catch (e) {
-                alert(e.message);
-                location.reload();
+                RNFeedback.toast(e.message, "error");
+                setTimeout(() => location.reload(), 1600);
             }
         });
 
@@ -137,15 +142,19 @@ document.addEventListener("DOMContentLoaded", function () {
                 await syncQuantity(this.dataset.id, this.value);
                 if (window.updateCartBadge) window.updateCartBadge();
             } catch (e) {
-                alert(e.message);
-                location.reload();
+                RNFeedback.toast(e.message, "error");
+                setTimeout(() => location.reload(), 1600);
             }
         });
     });
 
+    const checkoutLink=document.querySelector('a[href="/checkout"]');
+    if(checkoutLink && document.querySelector('.rn-cart-unavailable')){
+        checkoutLink.setAttribute('aria-disabled','true');checkoutLink.addEventListener('click',e=>{e.preventDefault();RNFeedback.toast('Vui lòng xóa sản phẩm hết hàng trước khi thanh toán.','warning');});
+    }
     document.querySelectorAll(".btn-remove-item").forEach(btn => {
-        btn.addEventListener("click", function () {
-            if (!confirm("Bạn có chắc muốn xóa sản phẩm này?")) return;
+        btn.addEventListener("click", async function () {
+            if (!await RNFeedback.confirm("Xóa sản phẩm này khỏi giỏ hàng?")) return;
 
             const itemId = this.dataset.id;
 
@@ -161,17 +170,18 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     const row = document.getElementById(`cart-item-${itemId}`);
                     row?.remove();
+                    RNFeedback.toast("Đã xóa sản phẩm khỏi giỏ hàng.");
 
                     updateCartTotal();
 
                     if (window.updateCartBadge) window.updateCartBadge();
 
                     if (document.querySelectorAll(".cart-row").length === 0) {
-                        location.reload();
+                        setTimeout(() => location.reload(), 1600);
                     }
                 })
                 .catch(error => {
-                    alert(error.message);
+                    RNFeedback.toast(error.message, "error");
                 });
         });
     });
